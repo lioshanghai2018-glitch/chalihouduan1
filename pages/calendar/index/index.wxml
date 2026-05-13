@@ -28,60 +28,49 @@
     <view class="day-grid">
       <block wx:for="{{days}}" wx:key="index">
         <view class="day-cell {{item.hasBanquet ? 'has-banquet' : ''}}" bindtap="onDayTap" data-date="{{item.dateStr}}">
-          <text class="day-text">{{item.day}}</text>
-          <view class="banquet-dot" wx:if="{{item.hasBanquet}}"></view>
+          <text class="day-text {{item.hasBanquet ? 'has-banquet' : ''}}">{{item.day}}</text>
         </view>
       </block>
     </view>
 
     <!-- 点击日期展开的宴席列表 -->
     <view class="day-banquets" wx:if="{{selectedDate && selectedDateBanquets.length > 0}}">
-      <view class="day-banquet-item" wx:for="{{selectedDateBanquets}}" wx:key="id" bindtap="goSearchResult" data-name="{{item.name}}">
-        <text class="day-banquet-name">{{item.name}}</text>
-        <text class="day-banquet-type">{{getTypeName(item.type)}}</text>
+      <view class="day-banquet-item" wx:for="{{selectedDateBanquets}}" wx:key="id" bindtap="onShowDetail" data-id="{{item.id}}">
+        <view class="type-dot {{item.event_type}}"></view>
+        <text class="day-banquet-name">{{item.title}}</text>
+        <text class="day-banquet-type">{{getTypeName(item.event_type)}}</text>
       </view>
     </view>
   </view>
 
-  <!-- 即将到来 -->
-  <view class="upcoming-section">
-    <view class="section-title">即将到来</view>
-    <block wx:for="{{banquetList}}" wx:key="id">
-      <view class="feast-swipe-container">
-        <view class="feast-swipe-content"
-          style="transform: translateX({{item.translateX || 0}}rpx)"
-          bindtouchstart="onSwipeStart"
-          bindtouchmove="onSwipeMove"
-          bindtouchend="onSwipeEnd"
-          data-id="{{item.id}}"
-          data-index="{{index}}">
-          <view class="banquet-card {{item.diffDays <= 3 ? 'urgent' : 'warning'}}">
-            <view class="banquet-left">
-              <text class="banquet-name" bindtap="onShowDetail" data-id="{{item.id}}" data-name="{{item.name}}">{{item.name}}</text>
-              <text class="banquet-date">{{item.dateStr}}</text>
-              <text class="banquet-location">{{item.location}}</text>
-            </view>
-            <view class="banquet-actions">
-              <view class="search-btn" bindtap="goSearchResult" data-name="{{item.name}}">
-                <view class="search-icon"></view>
-              </view>
-            </view>
-          </view>
+  <!-- 当天提示 -->
+  <view class="day-tip" wx:if="{{selectedDate && selectedDateBanquets.length > 0}}">
+    <text class="day-tip-text">{{currentMonth}}月{{selectedDate.split('-')[2]}}日 {{selectedDateBanquets.length}}场宴席</text>
+  </view>
+
+  <!-- 本月日程列表 -->
+  <view class="events-section" wx:if="{{displayEvents.length > 0}}">
+    <block wx:for="{{displayEvents}}" wx:key="id">
+      <view class="event-card {{item.event_type}} {{item.isSelected ? 'selected' : ''}}" bindtap="onShowDetail" data-id="{{item.id}}">
+        <view class="event-left">
+          <view class="type-dot {{item.event_type}}"></view>
+          <text class="event-name">{{item.title}}</text>
         </view>
-        <view class="feast-swipe-delete" bindtap="onDeleteFeast" data-id="{{item.id}}" data-index="{{index}}" data-name="{{item.name}}">
-          <text class="swipe-delete-text">删除</text>
+        <view class="event-right">
+          <text class="event-info">{{item.event_date}} {{item.location}}</text>
         </view>
       </view>
     </block>
-    <view class="empty-upcoming" wx:if="{{banquetList.length === 0}}">
-      <text>暂无即将到来的宴席</text>
-    </view>
   </view>
 
-  <!-- 添加宴席按钮 -->
+  <!-- 无日程提示 -->
+  <view class="empty-events" wx:if="{{allMonthEvents.length === 0}}">
+    <text>本月暂无宴席</text>
+  </view>
+
+  <!-- 底部添加按钮 -->
   <view class="add-btn" bindtap="toggleAddModal">
-    <view class="plus-icon">+</view>
-    添加宴席
+    <text class="add-btn-text">+ 添加宴席</text>
   </view>
 
   <!-- 添加弹窗 -->
@@ -115,27 +104,57 @@
     </view>
   </view>
 
-  <!-- 宴席详情弹窗 -->
-  <view class="detail-modal-mask {{showDetailModal ? 'show' : ''}}" bindtap="closeDetailModal">
-    <view class="detail-modal" catchtap="noop">
-      <view class="detail-header">
-        <text class="detail-title">{{detailItem.name}}</text>
-      </view>
-      <view class="detail-content">
-        <view class="detail-row">
-          <text class="detail-label">时间</text>
-          <text class="detail-value">{{detailItem.dateStr}}</text>
+  <!-- 宴席 Bottom Sheet -->
+  <view class="bottom-sheet-mask {{showBottomSheet ? 'show' : ''}}" bindtap="closeBottomSheet"></view>
+  <view class="bottom-sheet {{showBottomSheet ? 'show' : ''}}" catchtap="noop">
+    <view class="drag-handle"></view>
+    <view class="sheet-header">
+      <view class="sheet-header-row">
+        <text class="sheet-title">{{currentBanquet.name}}</text>
+        <view class="sheet-delete-icon" bindtap="onDeleteBanquet">
+          <view class="delete-icon"></view>
         </view>
-        <view class="detail-row" bindtap="onNavigate">
-          <text class="detail-label">地点</text>
-          <view class="detail-value location-value">
-            <text>{{detailItem.location}}</text>
-            <text class="nav-icon">导航 ›</text>
+      </view>
+      <view class="sheet-info-row">
+        <text class="sheet-info-text">{{currentBanquet.dateStr}}</text>
+      </view>
+    </view>
+    <view class="sheet-divider"></view>
+    <view class="sheet-section-label">人情往来</view>
+    <view class="sheet-records">
+      <view class="record-row" wx:for="{{currentBanquet.records}}" wx:key="id">
+        <view class="record-left">
+          <view class="record-dir {{item.direction}}">
+            <text class="dir-label">{{item.direction === 'give' ? '随礼' : '收礼'}}</text>
           </view>
         </view>
+        <view class="record-right">
+          <text class="record-amount {{item.direction}}">¥{{item.amount}}</text>
+          <text class="record-date">{{item.dateStr}}</text>
+        </view>
       </view>
-      <view class="detail-footer">
-        <view class="btn-close" bindtap="closeDetailModal">关闭</view>
+      <view class="records-empty" wx:if="{{currentBanquet.records.length === 0}}">
+        <text>暂无人情记录</text>
+      </view>
+    </view>
+    <view class="sheet-balance" wx:if="{{currentBanquet.balance !== 0}}">
+      <view class="balance-box">
+        <text class="balance-label">差额</text>
+        <text class="balance-text {{currentBanquet.balance > 0 ? 'positive' : 'negative'}}">
+          {{currentBanquet.balance > 0 ? '你收多' : '你随多'}}
+        </text>
+        <text class="balance-amount {{currentBanquet.balance > 0 ? 'positive' : 'negative'}}">
+          ¥{{currentBanquet.balance > 0 ? currentBanquet.balance : -currentBanquet.balance}}
+        </text>
+      </view>
+    </view>
+    <view class="sheet-divider"></view>
+    <view class="sheet-footer">
+      <view class="sheet-btn sheet-btn-light" bindtap="goToCalendar">
+        <text>日历中查看</text>
+      </view>
+      <view class="sheet-btn sheet-btn-dark" bindtap="addReminder">
+        <text>添加提醒</text>
       </view>
     </view>
   </view>

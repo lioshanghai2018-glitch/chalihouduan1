@@ -1,15 +1,29 @@
-const { books } = require('../../../utils/mock.js');
+const api = require('../../../utils/api.js');
 
 Page({
   data: {
-    books: books,
+    books: [],
     selectedBook: null,
     isRecording: false,
     voiceResults: [],
     showBookPicker: false
   },
-  onLoad() {
-    this.setData({ selectedBook: books[0] });
+  onLoad(options) {
+    this.loadBooks(options.bookId);
+  },
+  loadBooks(bookId) {
+    api.getBookList().then(res => {
+      const books = res.books;
+      let selectedBook = books[0] || null;
+      if (bookId) {
+        const found = books.find(b => b.id === parseInt(bookId));
+        if (found) selectedBook = found;
+      }
+      this.setData({
+        books: books,
+        selectedBook: selectedBook
+      });
+    }).catch(() => {});
   },
   toggleBookPicker() {
     this.setData({ showBookPicker: !this.data.showBookPicker });

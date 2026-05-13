@@ -1,4 +1,4 @@
-<view class="container">
+<view class="page">
   <!-- 搜索栏 -->
   <view class="search-bar">
     <view class="search-input-wrap">
@@ -52,7 +52,6 @@
     <view class="feast-item" wx:for="{{calendars}}" wx:key="id" bindtap="onShowBanquet" data-id="{{item.id}}">
       <view class="feast-left">
         <text class="feast-name">{{item.name}}</text>
-        <text class="feast-type">{{getTypeName(item.type)}}</text>
       </view>
       <view class="feast-right">
         <text class="feast-date">{{item.dateStr}}</text>
@@ -125,22 +124,16 @@
   <!-- 拖动指示器 -->
   <view class="drag-handle"></view>
 
-  <!-- 删除按钮 -->
-  <view class="sheet-delete" bindtap="onDeleteBanquet">
-    <text>删除</text>
-  </view>
-
   <!-- 宴席信息头部 -->
   <view class="sheet-header">
-    <text class="sheet-title">{{currentBanquet.name}}</text>
-    <view class="sheet-info-row">
-      <text class="sheet-info-item">{{getTypeName(currentBanquet.type)}}</text>
-      <text class="sheet-info-sep">·</text>
-      <text class="sheet-info-item">{{currentBanquet.date}}</text>
+    <view class="sheet-header-row">
+      <text class="sheet-title">{{currentBanquet.name}}</text>
+      <view class="sheet-delete-icon" bindtap="onDeleteBanquet">
+        <view class="delete-icon"></view>
+      </view>
     </view>
-    <view class="sheet-info-row" wx:if="{{currentBanquet.location}}">
-      <view class="sheet-info-icon"></view>
-      <text class="sheet-info-location">{{currentBanquet.location}}</text>
+    <view class="sheet-info-row">
+      <text class="sheet-info-text">{{currentBanquet.dateStr}}</text>
     </view>
   </view>
 
@@ -152,12 +145,7 @@
     <view class="record-row" wx:for="{{currentBanquet.records}}" wx:key="id">
       <view class="record-left">
         <view class="record-dir {{item.direction}}">
-          <text class="dir-label">{{item.direction === 'out' ? '出' : '收'}}</text>
-        </view>
-        <view class="record-names">
-          <text class="record-from">{{item.direction === 'out' ? '你' : currentBanquet.name}}</text>
-          <text class="record-arrow">→</text>
-          <text class="record-to">{{item.direction === 'out' ? currentBanquet.name : '你'}}</text>
+          <text class="dir-label">{{item.direction === 'give' ? '随礼' : '收礼'}}</text>
         </view>
       </view>
       <view class="record-right">
@@ -172,12 +160,17 @@
     </view>
   </view>
 
-  <!-- 差额 -->
+  <!-- 差额汇总 -->
   <view class="sheet-balance" wx:if="{{currentBanquet.balance !== 0}}">
-    <text class="balance-label">人情差额：</text>
-    <text class="balance-value {{currentBanquet.balance > 0 ? 'positive' : 'negative'}}">
-      {{currentBanquet.balance > 0 ? '你多出了' : '你少出了'}} ¥{{currentBanquet.balance > 0 ? currentBanquet.balance : -currentBanquet.balance}}
-    </text>
+    <view class="balance-box">
+      <text class="balance-label">差额</text>
+      <text class="balance-text {{currentBanquet.balance > 0 ? 'positive' : 'negative'}}">
+        {{currentBanquet.balance > 0 ? '你收多' : '你随多'}}
+      </text>
+      <text class="balance-amount {{currentBanquet.balance > 0 ? 'positive' : 'negative'}}">
+        ¥{{currentBanquet.balance > 0 ? currentBanquet.balance : -currentBanquet.balance}}
+      </text>
+    </view>
   </view>
 
   <view class="sheet-divider"></view>

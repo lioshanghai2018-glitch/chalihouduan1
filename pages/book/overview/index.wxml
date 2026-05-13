@@ -43,10 +43,10 @@
     <view class="table-body">
       <view class="table-row" wx:for="{{filteredList}}" wx:key="name" bindtap="goSearchResult" data-name="{{item.name}}">
         <text class="col-name name-link">{{item.name}}</text>
-        <text class="col-in gold">¥{{formatAmount(item.inAmount)}}</text>
-        <text class="col-out">¥{{formatAmount(item.outAmount)}}</text>
+        <text class="col-in gold">¥{{item.inAmount}}</text>
+        <text class="col-out">¥{{item.outAmount}}</text>
         <text class="col-balance {{item.balance >= 0 ? 'positive' : 'negative'}}">
-          {{item.balance >= 0 ? '+' : ''}}¥{{formatAmount(item.balance)}}
+          {{item.balance >= 0 ? '+' : ''}}¥{{item.balance}}
         </text>
       </view>
       <view class="empty-tip" wx:if="{{filteredList.length === 0}}">

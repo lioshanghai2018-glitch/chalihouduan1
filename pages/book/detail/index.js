@@ -1,4 +1,4 @@
-const { books, records: allRecords, typeMap } = require('../../../utils/mock.js');
+const api = require('../../../utils/api.js');
 
 Page({
   data: {
@@ -8,18 +8,26 @@ Page({
     showEditModal: false,
     editRecord: null,
     bookRecords: [],
-    showMoreModal: false
+    showMoreModal: false,
+    showEntrySheet: false
   },
   onLoad(options) {
     const id = parseInt(options.id || 1);
-    const book = books.find(b => b.id === id);
-    if (!book) {
-      wx.showToast({ title: '簿不存在', icon: 'none' });
+    this.setData({ bookId: id });
+    this.loadBookDetail(id);
+  },
+  loadBookDetail(id) {
+    api.getBookDetail(id).then(res => {
+      this.setData({
+        book: res.book,
+        records: res.records,
+        bookRecords: res.records
+      });
+      this.updateStats();
+    }).catch(err => {
+      wx.showToast({ title: '加载失败', icon: 'none' });
       setTimeout(() => wx.navigateBack(), 1000);
-      return;
-    }
-    const bookRecords = allRecords.filter(r => r.bookId === id);
-    this.setData({ book, records: bookRecords, bookRecords });
+    });
   },
   onSearchInput(e) {
     this.setData({ searchValue: e.detail.value });
@@ -50,13 +58,21 @@ Page({
     const { editRecord, records, bookRecords } = this.data;
     if (!editRecord) return;
 
-    const newRecords = records.map(r => r.id === editRecord.id ? editRecord : r);
-    const newBookRecords = bookRecords.map(r => r.id === editRecord.id ? editRecord : r);
-
-    this.setData({ records: newRecords, bookRecords: newBookRecords });
-    this.updateStats();
-    this.closeEditModal();
-    wx.showToast({ title: '已保存', icon: 'none' });
+    api.updateRecord({
+      id: editRecord.id,
+      name: editRecord.name,
+      amount: editRecord.amount,
+      remark: editRecord.remark
+    }).then(() => {
+      const newRecords = records.map(r => r.id === editRecord.id ? editRecord : r);
+      const newBookRecords = bookRecords.map(r => r.id === editRecord.id ? editRecord : r);
+      this.setData({ records: newRecords, bookRecords: newBookRecords });
+      this.updateStats();
+      this.closeEditModal();
+      wx.showToast({ title: '已保存', icon: 'none' });
+    }).catch(() => {
+      wx.showToast({ title: '保存失败', icon: 'none' });
+    });
   },
   onDeleteCurrentRecord() {
     const { editRecord } = this.data;
@@ -69,12 +85,16 @@ Page({
       confirmColor: '#C0392B',
       success: (res) => {
         if (res.confirm) {
-          const records = this.data.records.filter(r => r.id !== editRecord.id);
-          const bookRecords = this.data.bookRecords.filter(r => r.id !== editRecord.id);
-          this.setData({ records, bookRecords });
-          this.updateStats();
-          this.closeEditModal();
-          wx.showToast({ title: '已删除', icon: 'none' });
+          api.deleteRecord(editRecord.id).then(() => {
+            const records = this.data.records.filter(r => r.id !== editRecord.id);
+            const bookRecords = this.data.bookRecords.filter(r => r.id !== editRecord.id);
+            this.setData({ records, bookRecords });
+            this.updateStats();
+            this.closeEditModal();
+            wx.showToast({ title: '已删除', icon: 'none' });
+          }).catch(() => {
+            wx.showToast({ title: '删除失败', icon: 'none' });
+          });
         }
       }
     });
@@ -104,10 +124,14 @@ Page({
       confirmColor: '#C0392B',
       success: (res) => {
         if (res.confirm) {
-          wx.showToast({ title: '已删除', icon: 'none' });
-          setTimeout(() => {
-            wx.navigateBack();
-          }, 1000);
+          api.deleteBook(this.data.bookId).then(() => {
+            wx.showToast({ title: '已删除', icon: 'none' });
+            setTimeout(() => {
+              wx.navigateBack();
+            }, 1000);
+          }).catch(() => {
+            wx.showToast({ title: '删除失败', icon: 'none' });
+          });
         }
       }
     });
@@ -125,6 +149,24 @@ Page({
     this.setData({ showEditModal: false, editRecord: null });
   },
   onAddRecord() {
-    wx.navigateTo({ url: '/pages/record/manual/index' });
+    this.setData({ showEntrySheet: true });
+  },
+  closeEntrySheet() {
+    this.setData({ showEntrySheet: false });
+  },
+  goPhotoEntry() {
+    this.closeEntrySheet();
+    const bookId = this.data.bookId;
+    wx.navigateTo({ url: '/pages/record/photo/index?bookId=' + bookId });
+  },
+  goManualEntry() {
+    this.closeEntrySheet();
+    const bookId = this.data.bookId;
+    wx.navigateTo({ url: '/pages/record/manual/index?bookId=' + bookId });
+  },
+  goVoiceEntry() {
+    this.closeEntrySheet();
+    const bookId = this.data.bookId;
+    wx.navigateTo({ url: '/pages/record/voice/index?bookId=' + bookId });
   }
 });

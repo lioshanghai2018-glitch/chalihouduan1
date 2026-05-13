@@ -1,13 +1,12 @@
 <view class="page">
-  <!-- 顶部导航 -->
+  <!-- 顶部 -->
   <view class="top-bar">
     <view class="back-btn" bindtap="navigateBack">
       <view class="back-arrow"></view>
     </view>
-    <text class="page-title">拍照录入</text>
-    <view class="book-selector" bindtap="toggleBookPicker">
-      <text class="selected-book">{{selectedBook.title}}</text>
-      <view class="dropdown-arrow"></view>
+    <view class="page-title-wrap" bindtap="toggleBookPicker">
+      <text class="page-title">{{selectedBook.title}}</text>
+      <text class="title-arrow">▼</text>
     </view>
   </view>
 
@@ -52,7 +51,7 @@
   <!-- 底部按钮 -->
   <view class="bottom-action">
     <view class="btn-primary {{photos.length === 0 ? 'disabled' : ''}}" bindtap="onStartOcr">
-      开始识别 ({{photos.length}}张)
+      保存到 {{selectedBook.title}}
     </view>
   </view>
 

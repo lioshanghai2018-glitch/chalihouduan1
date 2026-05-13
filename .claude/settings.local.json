@@ -8,7 +8,29 @@
       "Bash(git commit *)",
       "Bash(git remote *)",
       "Bash(git branch *)",
-      "Bash(git push *)"
+      "Bash(git push *)",
+      "Bash(pip install *)",
+      "Bash(python init_db.py)",
+      "Bash(python app.py)",
+      "Bash(curl -s http://localhost:5000/api/book/list -H \"X-User-Id: 1\")",
+      "Bash(pkill -f \"python app.py\")",
+      "Bash(rm -f chali.db)",
+      "Bash(curl -s http://localhost:5000/api/overview -H \"X-User-Id: 1\")",
+      "Bash(curl *)",
+      "Bash(sqlite3 chali.db \"SELECT id, name, direction FROM records LIMIT 10;\")",
+      "Bash(python -c \"import sqlite3; db=sqlite3.connect\\('chali.db'\\); print\\([dict\\(r\\) for r in db.execute\\('SELECT id, name, direction FROM records LIMIT 10'\\)]\\)\")",
+      "Bash(python -c \"import sqlite3; db=sqlite3.connect\\('chali.db'\\); rows=db.execute\\('SELECT id, name, direction FROM records LIMIT 10'\\).fetchall\\(\\); print\\([\\(r[0],r[1],r[2]\\) for r in rows]\\)\")",
+      "Bash(python -c ' *)",
+      "Bash(python -c \"from init_db import init_db; init_db\\(\\)\")",
+      "Bash(chcp)",
+      "Bash(xxd -l 100 F:/lijinbu/pages/welcome/index.js)",
+      "Bash(xxd *)",
+      "Bash(python *)",
+      "Bash(netstat -ano)",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d, ensure_ascii=False, indent=2\\)\\)\")",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('records count:', len\\(d.get\\('records', []\\)\\)\\); [print\\(r.get\\('name'\\), r.get\\('amount'\\), r.get\\('direction'\\)\\) for r in d.get\\('records', []\\)]\")",
+      "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('records:', len\\(d.get\\('records', []\\)\\)\\); [print\\(r.get\\('name'\\), r.get\\('amount'\\), r.get\\('direction'\\)\\) for r in d.get\\('records', []\\)]\")",
+      "Bash(node *)"
     ]
   }
 }

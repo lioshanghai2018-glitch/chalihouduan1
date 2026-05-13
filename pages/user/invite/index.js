@@ -1,9 +1,4 @@
-// 模拟数据
-const mockInviteCodes = [
-  { code: 'ABC12345', status: 'unused', usedBy: null, rewardClaimed: false },
-  { code: 'DEF67890', status: 'used', usedBy: '张三', rewardClaimed: true },
-  { code: 'GHI11223', status: 'used', usedBy: '李四', rewardClaimed: false }
-];
+const api = require('../../../utils/api.js');
 
 Page({
   data: {
@@ -14,22 +9,14 @@ Page({
     this.loadInviteCodes();
   },
   loadInviteCodes() {
-    // 模拟API调用
-    setTimeout(() => {
+    api.getInviteCodes().then(res => {
       this.setData({
-        inviteCodes: mockInviteCodes,
+        inviteCodes: res.codes,
         loading: false
       });
-    }, 500);
-
-    // 实际应该是:
-    // wx.request({
-    //   url: '/api/membership/invite-codes',
-    //   method: 'GET',
-    //   success: (res) => {
-    //     this.setData({ inviteCodes: res.data, loading: false });
-    //   }
-    // });
+    }).catch(() => {
+      this.setData({ loading: false });
+    });
   },
   onCopyCode(e) {
     const code = e.currentTarget.dataset.code;
@@ -46,21 +33,13 @@ Page({
 
     if (code.rewardClaimed) return;
 
-    // 调用API兑换奖励
-    // wx.request({
-    //   url: '/api/membership/redeem-invite-reward',
-    //   method: 'POST',
-    //   data: { code: code.code },
-    //   success: (res) => {
-    //     this.setData({ [`inviteCodes[${index}].rewardClaimed`]: true });
-    //     wx.showToast({ title: '已领取7天会员', icon: 'success' });
-    //   }
-    // });
-
-    // 模拟
-    const key = `inviteCodes[${index}].rewardClaimed`;
-    this.setData({ [key]: true });
-    wx.showToast({ title: '已领取7天会员', icon: 'success' });
+    api.claimInviteReward(code.code).then(res => {
+      const key = `inviteCodes[${index}].rewardClaimed`;
+      this.setData({ [key]: true });
+      wx.showToast({ title: '已领取' + res.days + '天会员', icon: 'success' });
+    }).catch(err => {
+      wx.showToast({ title: err.msg || '领取失败', icon: 'none' });
+    });
   },
   onShareAppMessage() {
     const codes = this.data.inviteCodes;

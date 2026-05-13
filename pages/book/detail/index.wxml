@@ -50,9 +50,9 @@
     </view>
   </view>
 
-  <!-- 底部补录按钮 -->
+  <!-- 底部录入按钮 -->
   <view class="bottom-action">
-    <view class="btn-primary" bindtap="onAddRecord">补录</view>
+    <view class="btn-primary" bindtap="onAddRecord">录入</view>
   </view>
 
   <!-- 编辑弹窗 -->
@@ -82,21 +82,46 @@
       </view>
     </view>
   </view>
-</view>
 
-<!-- 更多操作弹窗 -->
-<view class="more-modal-mask {{showMoreModal ? 'show' : ''}}" bindtap="closeMoreModal">
-  <view class="more-modal" catchtap="noop">
-    <view class="more-item" bindtap="onExport">
-      <text>导出</text>
+  <!-- 更多操作弹窗 -->
+  <view class="more-modal-mask {{showMoreModal ? 'show' : ''}}" bindtap="closeMoreModal">
+    <view class="more-modal" catchtap="noop">
+      <view class="more-item" bindtap="onExport">
+        <text>导出</text>
+      </view>
+      <view class="more-divider"></view>
+      <view class="more-item" bindtap="onEditBook">
+        <text>修改</text>
+      </view>
+      <view class="more-divider"></view>
+      <view class="more-item danger" bindtap="onDeleteBook">
+        <text>删除</text>
+      </view>
     </view>
-    <view class="more-divider"></view>
-    <view class="more-item" bindtap="onEditBook">
-      <text>修改</text>
-    </view>
-    <view class="more-divider"></view>
-    <view class="more-item danger" bindtap="onDeleteBook">
-      <text>删除</text>
+  </view>
+
+  <!-- 录入方式选择弹窗 -->
+  <view class="entry-sheet-mask {{showEntrySheet ? 'show' : ''}}" bindtap="closeEntrySheet"></view>
+  <view class="entry-sheet {{showEntrySheet ? 'show' : ''}}">
+    <view class="entry-sheet-items">
+      <view class="entry-item" bindtap="goPhotoEntry">
+        <view class="entry-icon-wrap camera">
+          <view class="entry-icon-camera"></view>
+        </view>
+        <text class="entry-label">拍照记礼</text>
+      </view>
+      <view class="entry-item" bindtap="goManualEntry">
+        <view class="entry-icon-wrap edit">
+          <view class="entry-icon-edit"></view>
+        </view>
+        <text class="entry-label">手动录入</text>
+      </view>
+      <view class="entry-item" bindtap="goVoiceEntry">
+        <view class="entry-icon-wrap mic">
+          <view class="entry-icon-mic"></view>
+        </view>
+        <text class="entry-label">语音录入</text>
+      </view>
     </view>
   </view>
 </view>

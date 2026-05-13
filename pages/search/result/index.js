@@ -1,4 +1,4 @@
-const { records } = require('../../../utils/mock.js');
+const api = require('../../../utils/api.js');
 
 Page({
   data: {
@@ -10,15 +10,30 @@ Page({
   },
   onLoad(options) {
     const name = decodeURIComponent(options.name || '');
+    if (!name) {
+      wx.showToast({ title: '搜索关键词不能为空', icon: 'none' });
+      setTimeout(() => wx.navigateBack(), 1000);
+      return;
+    }
     this.setData({ searchName: name });
     this.searchRecords(name);
   },
   searchRecords(name) {
-    const receiveList = records.filter(r => r.name === name && r.direction === 'receive');
-    const giveList = records.filter(r => r.name === name && r.direction === 'give');
-    const receiveTotal = receiveList.reduce((sum, r) => sum + r.amount, 0);
-    const giveTotal = giveList.reduce((sum, r) => sum + r.amount, 0);
-    this.setData({ receiveList, giveList, receiveTotal, giveTotal });
+    Promise.all([
+      api.searchRecord(name),
+      api.getSummary(name)
+    ]).then(([recordsRes, summaryRes]) => {
+      const receiveList = recordsRes.records.filter(r => r.direction === 'receive');
+      const giveList = recordsRes.records.filter(r => r.direction === 'give');
+      this.setData({
+        receiveList,
+        giveList,
+        receiveTotal: summaryRes.receive_total,
+        giveTotal: summaryRes.give_total
+      });
+    }).catch(() => {
+      wx.showToast({ title: '搜索失败', icon: 'none' });
+    });
   },
   onSpeakTap() {
     const text = `${this.data.searchName}，共${this.data.receiveList.length + this.data.giveList.length}笔记录，收礼${this.data.receiveTotal}元，随礼${this.data.giveTotal}元`;

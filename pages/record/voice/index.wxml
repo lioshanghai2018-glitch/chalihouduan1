@@ -4,10 +4,9 @@
     <view class="back-btn" bindtap="navigateBack">
       <view class="back-arrow"></view>
     </view>
-    <text class="page-title">语音录入</text>
-    <view class="book-selector" bindtap="toggleBookPicker">
-      <text class="selected-book">{{selectedBook.title}}</text>
-      <view class="dropdown-arrow"></view>
+    <view class="page-title-wrap" bindtap="toggleBookPicker">
+      <text class="page-title">{{selectedBook.title}}</text>
+      <text class="title-arrow">▼</text>
     </view>
   </view>
 
@@ -46,7 +45,7 @@
 
   <!-- 底部保存按钮 -->
   <view class="bottom-action">
-    <view class="btn-primary" bindtap="onSave">保存到{{selectedBook.title}}</view>
+    <view class="btn-primary" bindtap="onSave">保存到 {{selectedBook.title}}</view>
   </view>
 
   <!-- 簿选择弹窗 -->

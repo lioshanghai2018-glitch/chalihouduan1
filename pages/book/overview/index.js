@@ -1,4 +1,4 @@
-const { books, records: allRecords } = require('../../../utils/mock.js');
+const api = require('../../../utils/api.js');
 
 Page({
   data: {
@@ -17,53 +17,39 @@ Page({
     this.loadData();
   },
   loadData() {
-    let totalIn = 0;
-    let totalInCount = 0;
-    let totalOut = 0;
-    let totalOutCount = 0;
+    api.getOverview().then(res => {
+      console.log('overview API response:', JSON.stringify(res));
+      const { people, total_receive, total_give } = res;
+      const balance = total_receive - total_give;
 
-    // 按姓名汇总
-    const personMap = {};
+      const personList = people.map(p => ({
+        name: p.name,
+        inAmount: p.receive_total,
+        inCount: 0,
+        outAmount: p.give_total,
+        outCount: 0,
+        balance: p.balance
+      })).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
 
-    allRecords.forEach(r => {
-      if (r.direction === 'in') {
-        totalIn += r.amount;
-        totalInCount++;
-      } else {
-        totalOut += r.amount;
-        totalOutCount++;
-      }
-
-      if (!personMap[r.name]) {
-        personMap[r.name] = { name: r.name, inAmount: 0, inCount: 0, outAmount: 0, outCount: 0 };
-      }
-      if (r.direction === 'in') {
-        personMap[r.name].inAmount += r.amount;
-        personMap[r.name].inCount++;
-      } else {
-        personMap[r.name].outAmount += r.amount;
-        personMap[r.name].outCount++;
-      }
-    });
-
-    // 转换为数组并计算差额
-    const personList = Object.values(personMap).map(p => ({
-      ...p,
-      balance: p.inAmount - p.outAmount
-    })).sort((a, b) => Math.abs(b.balance) - Math.abs(a.balance));
-
-    const balance = totalIn - totalOut;
-
-    this.setData({
-      totalIn,
-      totalInCount,
-      totalOut,
-      totalOutCount,
-      balance,
-      balanceText: balance >= 0 ? `+¥${balance.toLocaleString()}` : `-¥${Math.abs(balance).toLocaleString()}`,
-      balanceColor: balance >= 0 ? '#27AE60' : '#C0392B',
-      personList,
-      filteredList: personList
+      const b = Number(balance) || 0;
+      const inVal = Number(total_receive) || 0;
+      const outVal = Number(total_give) || 0;
+      console.log('setting totalIn:', inVal, 'totalOut:', outVal);
+      this.setData({
+        totalIn: inVal,
+        totalInCount: people.length,
+        totalOut: outVal,
+        totalOutCount: people.length,
+        balance: b,
+        balanceText: (b >= 0 ? `+¥${b.toLocaleString()}` : `-¥${Math.abs(b).toLocaleString()}`),
+        balanceColor: b >= 0 ? '#27AE60' : '#C0392B',
+        personList,
+        filteredList: personList
+      });
+      console.log('data after setData:', JSON.stringify(this.data));
+    }).catch((err) => {
+      console.error('overview API error:', err);
+      wx.showToast({ title: '加载失败', icon: 'none' });
     });
   },
   onSearchInput(e) {
@@ -77,13 +63,11 @@ Page({
   },
   goSearchResult(e) {
     const name = e.currentTarget.dataset.name;
-    const app = getApp();
-    if (app.globalData) {
-      app.globalData.searchName = name;
-    }
     wx.navigateTo({ url: '/pages/search/result/index?name=' + encodeURIComponent(name) });
   },
   formatAmount(amount) {
-    return amount.toLocaleString();
+    const n = Number(amount);
+    if (isNaN(n)) return '0';
+    return n.toLocaleString();
   }
 });

@@ -1,8 +1,8 @@
-const { calendars } = require('../../../utils/mock.js');
+const api = require('../../../utils/api.js');
 
 Page({
   data: {
-    eventType: '', // 'xi' | 'qing' | 'ju' | 'zang'
+    eventType: '',
     eventName: '',
     date: '',
     time: '',
@@ -13,7 +13,6 @@ Page({
     eventId: null
   },
   onLoad(options) {
-    // 如果是从分享链接进入，带有预填数据
     if (options.eventId) {
       this.setData({ eventId: options.eventId });
     }
@@ -66,11 +65,8 @@ Page({
     const month = date.getMonth() + 1;
     const day = date.getDate();
     const chineseNums = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-    // 年份：逐位转换
     const yearStr = String(year).split('').map(d => chineseNums[parseInt(d)]).join('');
-    // 月份
     const monthStr = month < 10 ? chineseNums[month] : month < 20 ? '十' + (month > 10 ? chineseNums[month - 10] : '') : '二十' + (month > 20 ? chineseNums[month - 20] : '');
-    // 日期
     const dayStr = day < 10 ? chineseNums[day] : day < 20 ? '十' + (day > 10 ? chineseNums[day - 10] : '') : day < 30 ? '二十' + (day > 20 ? chineseNums[day - 20] : '') : '三十' + (day > 30 ? chineseNums[day - 30] : '');
     return { yearStr, monthStr, dayStr, full: `${monthStr}月${dayStr}日` };
   },
@@ -98,6 +94,22 @@ Page({
 
     this.setData({ generatedCard: card, showPreview: true });
   },
+  onSave() {
+    const { eventType, eventName, date, time, location, remark } = this.data;
+    api.createInvitation({
+      card_type: eventType,
+      title: eventName,
+      event_date: date,
+      event_time: time,
+      location,
+      blessing: remark
+    }).then(res => {
+      this.setData({ eventId: res.invitation.id });
+      wx.showToast({ title: '已保存', icon: 'none' });
+    }).catch(() => {
+      wx.showToast({ title: '保存失败', icon: 'none' });
+    });
+  },
   onShareAppMessage() {
     const { eventId } = this.data;
     const sharePath = `/pages/invite/index?eventId=${eventId || 'new'}&type=invite`;
@@ -111,24 +123,20 @@ Page({
 
     const canvas = wx.createCanvasContext('inviteCanvas');
 
-    // 绘制藏蓝背景
     canvas.setFillStyle('#2C3E50');
     canvas.fillRect(0, 0, 600, 800);
 
     const card = this.data.generatedCard;
 
-    // 绘制类型字（囍/庆/聚/奠）
     canvas.setFontSize(80);
     canvas.setFillStyle(card.type === 'zang' ? '#FFFFFF' : '#C9A96E');
     canvas.setTextAlign('center');
     canvas.fillText(card.typeLabel, 300, 140);
 
-    // 绘制事由
     canvas.setFontSize(42);
     canvas.setFillStyle('#FFFFFF');
     canvas.fillText(card.eventName, 300, 240);
 
-    // 绘制分隔线
     canvas.setStrokeStyle('rgba(201, 169, 110, 0.5)');
     canvas.setLineWidth(1);
     canvas.beginPath();
@@ -139,31 +147,25 @@ Page({
     canvas.endPath();
     canvas.stroke();
 
-    // 中心圆点
     canvas.setFillStyle('rgba(201, 169, 110, 0.6)');
     canvas.beginPath();
     canvas.arc(300, 280, 4, 0, 2 * Math.PI);
     canvas.fill();
 
-    // 绘制日期
     canvas.setFontSize(32);
     canvas.setFillStyle('rgba(255, 255, 255, 0.75)');
     canvas.fillText(card.date.full, 300, 360);
 
-    // 绘制时间
     canvas.fillText(card.time + '开席', 300, 420);
 
-    // 绘制地点
     canvas.fillText(card.location, 300, 480);
 
-    // 绘制祝福语
     if (card.showWish && card.type !== 'zang') {
       canvas.setFontSize(24);
       canvas.setFillStyle('rgba(201, 169, 110, 0.8)');
       canvas.fillText(card.wish, 300, 560);
     }
 
-    // 绘制底部品牌
     canvas.setFontSize(20);
     canvas.setFillStyle('rgba(201, 169, 110, 0.5)');
     canvas.fillText('查 礼', 300, 700);

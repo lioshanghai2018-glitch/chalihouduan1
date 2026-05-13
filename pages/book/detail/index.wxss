@@ -366,3 +366,166 @@
   background: #2C3E50;
   border-radius: var(--radius-btn);
 }
+
+/* 录入方式选择弹窗 */
+.entry-sheet-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 200;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.entry-sheet-mask.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.entry-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #FFFFFF;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 40rpx 32rpx;
+  padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
+  z-index: 201;
+  transform: translateY(100%);
+  transition: transform 0.3s;
+}
+
+.entry-sheet.show {
+  transform: translateY(0);
+}
+
+.entry-sheet-items {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+}
+
+.entry-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 160rpx;
+}
+
+.entry-icon-wrap {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16rpx;
+}
+
+.entry-icon-wrap.camera {
+  background: #F5F0E8;
+}
+
+.entry-icon-wrap.edit {
+  background: #E8F0F5;
+}
+
+.entry-icon-wrap.mic {
+  background: #F0E8E8;
+}
+
+/* 相机图标 */
+.entry-icon-camera {
+  width: 48rpx;
+  height: 40rpx;
+  border: 4rpx solid #2C3E50;
+  border-radius: 8rpx;
+  position: relative;
+}
+
+.entry-icon-camera::before {
+  content: '';
+  position: absolute;
+  width: 20rpx;
+  height: 20rpx;
+  background: #2C3E50;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.entry-icon-camera::after {
+  content: '';
+  position: absolute;
+  width: 10rpx;
+  height: 10rpx;
+  background: #C9A96E;
+  border-radius: 50%;
+  top: 6rpx;
+  right: 6rpx;
+}
+
+/* 编辑图标 */
+.entry-icon-edit {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid #2C3E50;
+  border-radius: 4rpx;
+  position: relative;
+}
+
+.entry-icon-edit::before {
+  content: '';
+  position: absolute;
+  width: 4rpx;
+  height: 20rpx;
+  background: #2C3E50;
+  top: -4rpx;
+  right: -4rpx;
+  transform: rotate(45deg);
+}
+
+/* 麦克风图标 */
+.entry-icon-mic {
+  width: 32rpx;
+  height: 48rpx;
+  background: #2C3E50;
+  border-radius: 16rpx 16rpx 8rpx 8rpx;
+  position: relative;
+}
+
+.entry-icon-mic::before {
+  content: '';
+  position: absolute;
+  width: 48rpx;
+  height: 32rpx;
+  border: 4rpx solid #2C3E50;
+  border-bottom: none;
+  border-radius: 24rpx 24rpx 0 0;
+  top: -20rpx;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.entry-icon-mic::after {
+  content: '';
+  position: absolute;
+  width: 4rpx;
+  height: 12rpx;
+  background: #2C3E50;
+  bottom: -16rpx;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.entry-label {
+  font-size: 26rpx;
+  color: #333;
+  text-align: center;
+}

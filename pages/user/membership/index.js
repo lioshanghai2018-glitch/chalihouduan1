@@ -1,13 +1,25 @@
+const api = require('../../../utils/api.js');
+
 Page({
   data: {
     isVip: false,
-    redeemCode: ''
+    redeemCode: '',
+    memberStatus: '',
+    daysLeft: 0,
+    expireDate: ''
   },
   onLoad() {
-    const membership = wx.getStorageSync('membership') || {};
-    const today = new Date().toISOString().split('T')[0];
-    const isVip = membership.level === 'vip' && membership.expireDate >= today;
-    this.setData({ isVip });
+    this.loadMembershipStatus();
+  },
+  loadMembershipStatus() {
+    api.getMembershipStatus().then(res => {
+      this.setData({
+        isVip: res.status === 'active',
+        memberStatus: res.status,
+        daysLeft: res.days_left || 0,
+        expireDate: res.expire_date || ''
+      });
+    }).catch(() => {});
   },
   goBack() {
     wx.navigateBack();
@@ -21,37 +33,23 @@ Page({
       wx.showToast({ title: '请输入兑换码', icon: 'none' });
       return;
     }
-    // 实际应该调用API校验兑换码
-    // wx.request({
-    //   url: '/api/membership/redeem',
-    //   method: 'POST',
-    //   data: { code },
-    //   success: (res) => {
-    //     if (res.data.success) {
-    //       wx.showToast({ title: '兑换成功', icon: 'success' });
-    //       this.setData({ isVip: true, redeemCode: '' });
-    //     } else {
-    //       wx.showToast({ title: '兑换码无效', icon: 'none' });
-    //     }
-    //   }
-    // });
-    wx.showToast({ title: '兑换功能开发中', icon: 'none' });
+    api.redeem(code).then(res => {
+      wx.showToast({ title: '兑换成功，获得' + res.days + '天会员', icon: 'success' });
+      this.setData({ redeemCode: '' });
+      this.loadMembershipStatus();
+    }).catch(err => {
+      wx.showToast({ title: err.msg || '兑换失败', icon: 'none' });
+    });
   },
   onInviteFriends() {
-    // 跳转到邀请页
     wx.navigateTo({ url: '/pages/user/invite/index' });
   },
   onSubscribe() {
-    // 实际应该调用微信支付
-    wx.showToast({ title: '支付功能开发中', icon: 'none' });
-    // 支付成功后:
-    // const expireDate = new Date();
-    // expireDate.setMonth(expireDate.getMonth() + 1);
-    // wx.setStorageSync('membership', {
-    //   level: 'vip',
-    //   planType: '连续包月',
-    //   expireDate: expireDate.toISOString().split('T')[0]
-    // });
-    // this.setData({ isVip: true });
+    api.subscribe().then(res => {
+      wx.showToast({ title: '订阅成功', icon: 'success' });
+      this.loadMembershipStatus();
+    }).catch(() => {
+      wx.showToast({ title: '订阅失败', icon: 'none' });
+    });
   }
 });

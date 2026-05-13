@@ -1,3 +1,5 @@
+const api = require('../../../utils/api.js');
+
 Page({
   data: {
     isVip: false,
@@ -5,7 +7,9 @@ Page({
     showPasswordModal: false,
     password: '',
     showPasswordError: false,
-    expireDate: ''
+    expireDate: '',
+    memberStatus: '',
+    daysLeft: 0
   },
   onLoad() {
     const app = getApp();
@@ -18,16 +22,23 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 1 });
     }
-    const privacyEnabled = wx.getStorageSync('privacyEnabled') || false;
-    const membership = wx.getStorageSync('membership') || {};
-    const isVip = membership.level === 'vip';
-    const today = new Date().toISOString().split('T')[0];
-    const isExpired = membership.expireDate && membership.expireDate < today;
-    this.setData({
-      privacyEnabled,
-      isVip: isVip && !isExpired,
-      expireDate: membership.expireDate || ''
-    });
+    this.loadUserInfo();
+  },
+  loadUserInfo() {
+    api.getUserInfo().then(res => {
+      const membership = res.membership || {};
+      const today = new Date().toISOString().split('T')[0];
+      const isExpired = membership.expire_date && membership.expire_date < today;
+      const isVip = membership.plan_type && membership.plan_type !== 'trial' && !isExpired;
+      const privacyEnabled = wx.getStorageSync('privacyEnabled') || false;
+      this.setData({
+        isVip,
+        privacyEnabled,
+        expireDate: membership.expire_date || '',
+        memberStatus: isExpired ? 'expired' : (isVip ? 'active' : 'none'),
+        daysLeft: membership.days_left || 0
+      });
+    }).catch(() => {});
   },
   onKeyTap(e) {
     const key = e.currentTarget.dataset.key;
