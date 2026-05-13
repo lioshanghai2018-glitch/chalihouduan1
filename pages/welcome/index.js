@@ -57,7 +57,7 @@ Page({
     }
     const privacyEnabled = wx.getStorageSync('privacyEnabled');
     if (privacyEnabled) {
-      wx.navigateTo({ url: '/pages/user/lock/index' });
+      wx.redirectTo({ url: '/pages/user/lock/index' });
     } else {
       wx.switchTab({ url: '/pages/index/index/index' });
     }

@@ -5,21 +5,21 @@ const books = [
 ];
 
 const records = [
-  { id: 1, bookId: 1, name: '张三', amount: 500, remark: '同事', date: '2024-03-15', direction: 'receive' },
-  { id: 2, bookId: 1, name: '李四', amount: 300, remark: '邻居', date: '2024-03-15', direction: 'receive' },
-  { id: 3, bookId: 1, name: '王五', amount: 1000, remark: '亲戚', date: '2024-03-15', direction: 'receive' },
-  { id: 4, bookId: 1, name: '赵六', amount: 200, remark: '', date: '2024-03-15', direction: 'receive' },
-  { id: 5, bookId: 1, name: '孙七', amount: 600, remark: '朋友', date: '2024-03-15', direction: 'receive' },
-  { id: 6, bookId: 1, name: '周八', amount: 800, remark: '同事', date: '2024-03-15', direction: 'receive' },
-  { id: 7, bookId: 1, name: '吴九', amount: 500, remark: '', date: '2024-03-15', direction: 'receive' },
-  { id: 8, bookId: 1, name: '郑十', amount: 300, remark: '邻居', date: '2024-03-15', direction: 'receive' },
-  { id: 9, bookId: 2, name: '张三', amount: 300, remark: '', date: '2025-06-20', direction: 'receive' },
-  { id: 10, bookId: 2, name: '李四', amount: 500, remark: '同事', date: '2025-06-20', direction: 'receive' },
-  { id: 11, bookId: 2, name: '王五', amount: 200, remark: '', date: '2025-06-20', direction: 'receive' },
-  { id: 12, bookId: 2, name: '钱十一', amount: 600, remark: '朋友', date: '2025-06-20', direction: 'receive' },
-  { id: 13, bookId: 3, name: '张三', amount: 200, remark: '升学', date: '2026-01-08', direction: 'give' },
-  { id: 14, bookId: 3, name: '钱十一', amount: 500, remark: '结婚', date: '2025-12-01', direction: 'give' },
-  { id: 15, bookId: 3, name: '孙七', amount: 300, remark: '搬迁', date: '2025-09-10', direction: 'give' }
+  { id: 1, bookId: 1, name: '张三', amount: 500, remark: '同事', date: '2024-03-15', direction: 'in', banquetId: 1 },
+  { id: 2, bookId: 1, name: '李四', amount: 300, remark: '邻居', date: '2024-03-15', direction: 'in', banquetId: 1 },
+  { id: 3, bookId: 1, name: '王五', amount: 1000, remark: '亲戚', date: '2024-03-15', direction: 'in', banquetId: 1 },
+  { id: 4, bookId: 1, name: '赵六', amount: 200, remark: '', date: '2024-03-15', direction: 'in', banquetId: 1 },
+  { id: 5, bookId: 1, name: '孙七', amount: 600, remark: '朋友', date: '2024-03-15', direction: 'in', banquetId: 1 },
+  { id: 6, bookId: 1, name: '周八', amount: 800, remark: '同事', date: '2024-03-15', direction: 'in', banquetId: 1 },
+  { id: 7, bookId: 1, name: '吴九', amount: 500, remark: '', date: '2024-03-15', direction: 'in', banquetId: 1 },
+  { id: 8, bookId: 1, name: '郑十', amount: 300, remark: '邻居', date: '2024-03-15', direction: 'in', banquetId: 1 },
+  { id: 9, bookId: 2, name: '张三', amount: 300, remark: '', date: '2025-06-20', direction: 'in', banquetId: 2 },
+  { id: 10, bookId: 2, name: '李四', amount: 500, remark: '同事', date: '2025-06-20', direction: 'in', banquetId: 2 },
+  { id: 11, bookId: 2, name: '王五', amount: 200, remark: '', date: '2025-06-20', direction: 'in', banquetId: 2 },
+  { id: 12, bookId: 2, name: '钱十一', amount: 600, remark: '朋友', date: '2025-06-20', direction: 'in', banquetId: 2 },
+  { id: 13, bookId: 3, name: '张三', amount: 200, remark: '升学', date: '2026-01-08', direction: 'out', banquetId: 3 },
+  { id: 14, bookId: 3, name: '钱十一', amount: 500, remark: '结婚', date: '2025-12-01', direction: 'out', banquetId: 3 },
+  { id: 15, bookId: 3, name: '孙七', amount: 300, remark: '搬迁', date: '2025-09-10', direction: 'out', banquetId: 3 }
 ];
 
 const calendars = [

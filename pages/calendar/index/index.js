@@ -204,18 +204,17 @@ Page({
     const { location } = this.data.detailItem;
     if (!location) return;
     wx.showModal({
-      title: '选择地图',
-      content: '请选择导航方式',
-      confirmText: '高德地图',
-      cancelText: '百度地图',
+      title: '导航地址',
+      content: location,
+      confirmText: '复制地址',
+      cancelText: '取消',
       success: (res) => {
         if (res.confirm) {
-          wx.navigateTo({
-            url: 'https://uri.amap.com/search?keyword=' + encodeURIComponent(location)
-          });
-        } else {
-          wx.navigateTo({
-            url: 'https://map.baidu.com/search?query=' + encodeURIComponent(location)
+          wx.setClipboardData({
+            data: location,
+            success: () => {
+              wx.showToast({ title: '地址已复制，可在地图App中粘贴导航', icon: 'none' });
+            }
           });
         }
       }

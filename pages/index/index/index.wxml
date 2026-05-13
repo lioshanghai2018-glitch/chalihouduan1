@@ -201,6 +201,9 @@
     <view class="expired-btn" bindtap="goMembership">
       <text>立即续费</text>
     </view>
+    <view class="expired-later" bindtap="closeExpiredMask">
+      <text>暂不续费</text>
+    </view>
     <view class="expired-tips">
       <text>体验期数据已保存</text>
       <text>续费即可继续使用</text>

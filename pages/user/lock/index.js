@@ -1,7 +1,22 @@
 Page({
   data: {
     password: '',
-    showError: false
+    showError: false,
+    noPasswordSet: false
+  },
+  onLoad() {
+    const savedPassword = wx.getStorageSync('privacyPassword');
+    if (!savedPassword) {
+      // 如果没有设置密码，自动解锁并跳转回来源页
+      this.setData({ noPasswordSet: true });
+      const app = getApp();
+      app.globalData.isUnlocked = true;
+      app.globalData.needPassword = false;
+      wx.showToast({ title: '未设置密码，已解锁', icon: 'none' });
+      setTimeout(() => {
+        wx.switchTab({ url: '/pages/index/index/index' });
+      }, 1000);
+    }
   },
   onKeyTap(e) {
     const key = e.currentTarget.dataset.key;
@@ -26,11 +41,15 @@ Page({
       const app = getApp();
       app.globalData.isUnlocked = true;
       app.globalData.needPassword = false;
-      wx.switchTab({
-        url: '/pages/index/index/index'
-      });
+      wx.showToast({ title: '解锁成功', icon: 'none' });
+      setTimeout(() => {
+        wx.switchTab({ url: '/pages/index/index/index' });
+      }, 1000);
     } else {
       this.setData({ showError: true, password: '' });
     }
+  },
+  onBack() {
+    wx.navigateBack();
   }
 });

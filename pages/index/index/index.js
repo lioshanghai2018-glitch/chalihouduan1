@@ -120,8 +120,7 @@ Page({
   onSearch(e) {
     const name = (e.detail.value || this.data.searchValue).trim();
     if (name) {
-      getApp().globalData.searchName = name;
-      wx.navigateTo({ url: '/pages/search/result/index' });
+      wx.navigateTo({ url: '/pages/search/result/index?name=' + encodeURIComponent(name) });
     }
   },
   onVoiceSearch() {
@@ -135,8 +134,7 @@ Page({
   },
   goBookDetail(e) {
     const id = e.currentTarget.dataset.id;
-    getApp().globalData.bookId = id;
-    wx.navigateTo({ url: '/pages/book/detail/index' });
+    wx.navigateTo({ url: '/pages/book/detail/index?id=' + id });
   },
   goAllBooks() {
     wx.navigateTo({ url: '/pages/book/overview/index' });
@@ -148,8 +146,7 @@ Page({
       itemColor: '#333',
       success: (res) => {
         if (res.tapIndex === 0) {
-          getApp().globalData.bookId = id;
-          wx.navigateTo({ url: '/pages/book/detail/index' });
+          wx.navigateTo({ url: '/pages/book/detail/index?id=' + id });
         } else if (res.tapIndex === 1) {
           this.onDeleteBook(id, title, count);
         }
@@ -176,8 +173,7 @@ Page({
   },
   goSearchResult(e) {
     const name = e.currentTarget.dataset.name;
-    getApp().globalData.searchName = name;
-    wx.navigateTo({ url: '/pages/search/result/index' });
+    wx.navigateTo({ url: '/pages/search/result/index?name=' + encodeURIComponent(name) });
   },
   toggleActionSheet() {
     this.setData({ showActionSheet: !this.data.showActionSheet });
@@ -197,7 +193,7 @@ Page({
   goNewBook() {
     this.setData({ showActionSheet: false });
     const membership = wx.getStorageSync('membership') || {};
-    const isVip = membership.level === 'vip';
+    const isVip = membership.level === 'vip' && membership.planType !== '新用户体验';
 
     if (!isVip && this.data.books.length >= 3) {
       wx.showModal({
@@ -233,6 +229,7 @@ Page({
   },
   onManualInput() {
     this.setData({ showVoicePanel: false });
+    wx.navigateTo({ url: '/pages/record/manual/index' });
   },
   getTypeName(type) {
     return mock.typeMap[type] || type;
@@ -284,5 +281,8 @@ Page({
   },
   addReminder() {
     wx.showToast({ title: '提醒功能开发中', icon: 'none' });
+  },
+  closeExpiredMask() {
+    this.setData({ showExpiredMask: false });
   }
 });

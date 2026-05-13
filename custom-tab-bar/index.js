@@ -11,8 +11,10 @@ Component({
     onVoiceTap() {
       const pages = getCurrentPages();
       const currentPage = pages[pages.length - 1];
-      if (currentPage.showVoicePanel) {
+      if (currentPage && typeof currentPage.showVoicePanel === 'function') {
         currentPage.showVoicePanel();
+      } else {
+        wx.showToast({ title: '语音功能开发中', icon: 'none' });
       }
     }
   }

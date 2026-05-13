@@ -98,15 +98,13 @@ Page({
 
     this.setData({ generatedCard: card, showPreview: true });
   },
-  onShare() {
+  onShareAppMessage() {
     const { eventId } = this.data;
-    // 生成分享链接
     const sharePath = `/pages/invite/index?eventId=${eventId || 'new'}&type=invite`;
-    wx.shareAppMessage({
+    return {
       title: '查礼 · 办事通知',
-      path: sharePath,
-      imageUrl: '/assets/share-card.png'
-    });
+      path: sharePath
+    };
   },
   onSaveImage() {
     wx.showToast({ title: '正在生成图片...', icon: 'none' });
@@ -150,7 +148,7 @@ Page({
     // 绘制日期
     canvas.setFontSize(32);
     canvas.setFillStyle('rgba(255, 255, 255, 0.75)');
-    canvas.fillText(card.date, 300, 360);
+    canvas.fillText(card.date.full, 300, 360);
 
     // 绘制时间
     canvas.fillText(card.time + '开席', 300, 420);

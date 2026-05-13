@@ -13,6 +13,11 @@ Page({
   onLoad(options) {
     const id = parseInt(options.id || 1);
     const book = books.find(b => b.id === id);
+    if (!book) {
+      wx.showToast({ title: '簿不存在', icon: 'none' });
+      setTimeout(() => wx.navigateBack(), 1000);
+      return;
+    }
     const bookRecords = allRecords.filter(r => r.bookId === id);
     this.setData({ book, records: bookRecords, bookRecords });
   },

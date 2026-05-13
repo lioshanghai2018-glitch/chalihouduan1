@@ -14,8 +14,8 @@ Page({
     this.loadRecentGifts();
   },
   loadRecentGifts() {
-    const giveRecords = mock.records.filter(r => r.direction === 'give').slice(0, 3);
-    const recentGifts = giveRecords.map(r => {
+    const outRecords = mock.records.filter(r => r.direction === 'out').slice(0, 3);
+    const recentGifts = outRecords.map(r => {
       return {
         ...r,
         typeName: r.remark || '其他'
@@ -37,10 +37,17 @@ Page({
     this.setData({ date: e.detail.value });
   },
   onSubmit() {
-    if (!this.data.hostName || !this.data.amount) {
-      wx.showToast({ title: '请填写完整信息', icon: 'none' });
+    const { hostName, amount } = this.data;
+    if (!hostName) {
+      wx.showToast({ title: '请输入请客姓名', icon: 'none' });
       return;
     }
+    const amountNum = parseFloat(amount);
+    if (!amount || isNaN(amountNum) || amountNum <= 0) {
+      wx.showToast({ title: '请输入有效金额', icon: 'none' });
+      return;
+    }
+    // 实际应该保存到服务器或本地存储
     wx.showToast({ title: '已记录', icon: 'none' });
     this.setData({
       hostName: '',

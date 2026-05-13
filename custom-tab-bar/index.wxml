@@ -10,7 +10,7 @@
     </view>
   </view>
 
-  <view class="tab-item {{selected === 2 ? 'active' : ''}}" bindtap="switchTab" data-index="2" data-url="/pages/user/index/index">
+  <view class="tab-item {{selected === 1 ? 'active' : ''}}" bindtap="switchTab" data-index="1" data-url="/pages/user/index/index">
     <view class="tab-icon icon-user"></view>
     <text class="tab-text">我的</text>
   </view>

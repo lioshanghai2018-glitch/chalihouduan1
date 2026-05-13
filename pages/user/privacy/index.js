@@ -21,6 +21,9 @@ Page({
     if (enabled) {
       if (!this.data.hasPassword) {
         wx.showToast({ title: '请先设置密码', icon: 'none' });
+        // 阻止开启
+        this.setData({ privacyEnabled: false });
+        return;
       }
     } else {
       if (this.data.hasPassword) {
@@ -33,16 +36,24 @@ Page({
               wx.removeStorageSync('privacyEnabled');
               wx.removeStorageSync('privacyPassword');
               this.setData({ privacyEnabled: false, hasPassword: false });
+              // 通知其他页面
+              const app = getApp();
+              app.globalData.needPassword = false;
+              app.globalData.isUnlocked = false;
               wx.showToast({ title: '隐私锁已关闭', icon: 'none' });
             } else {
               this.setData({ privacyEnabled: true });
             }
           }
         });
+        return;
       }
     }
     this.setData({ privacyEnabled: enabled });
     wx.setStorageSync('privacyEnabled', enabled);
+    // 通知其他页面
+    const app = getApp();
+    app.globalData.needPassword = enabled;
   },
   onPasswordInput(e) {
     this.setData({ password: e.detail.value });

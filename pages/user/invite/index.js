@@ -52,29 +52,24 @@ Page({
     //   method: 'POST',
     //   data: { code: code.code },
     //   success: (res) => {
-    //     // 更新状态
-    //     const codes = this.data.inviteCodes;
-    //     codes[index].rewardClaimed = true;
-    //     this.setData({ inviteCodes: codes });
+    //     this.setData({ [`inviteCodes[${index}].rewardClaimed`]: true });
     //     wx.showToast({ title: '已领取7天会员', icon: 'success' });
     //   }
     // });
 
     // 模拟
-    const codes = this.data.inviteCodes;
-    codes[index].rewardClaimed = true;
-    this.setData({ inviteCodes: codes });
+    const key = `inviteCodes[${index}].rewardClaimed`;
+    this.setData({ [key]: true });
     wx.showToast({ title: '已领取7天会员', icon: 'success' });
   },
-  onShare() {
+  onShareAppMessage() {
     const codes = this.data.inviteCodes;
     const availableCode = codes.find(c => c.status === 'unused');
     const shareCode = availableCode ? availableCode.code : codes[0].code;
 
-    wx.shareAppMessage({
+    return {
       title: '查礼 · 邀请好友得会员',
-      path: '/pages/welcome/index?invite_code=' + shareCode,
-      imageUrl: '/assets/share-invite.png'
-    });
+      path: '/pages/welcome/index?invite_code=' + shareCode
+    };
   }
 });

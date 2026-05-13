@@ -69,9 +69,9 @@ Page({
       cancelText: '返回首页',
       success: (res) => {
         if (res.confirm) {
-          wx.switchTab({ url: '/pages/index/index' });
+          wx.switchTab({ url: '/pages/index/index/index' });
         } else {
-          wx.switchTab({ url: '/pages/index/index' });
+          wx.switchTab({ url: '/pages/index/index/index' });
         }
       }
     });
@@ -80,13 +80,13 @@ Page({
     this.setData({ showAddConfirm: false });
   },
   goHome() {
-    wx.switchTab({ url: '/pages/index/index' });
+    wx.switchTab({ url: '/pages/index/index/index' });
   },
-  onShare() {
+  onShareAppMessage() {
     const { eventId } = this.data;
-    wx.shareAppMessage({
+    return {
       title: '查礼 · 办事通知',
       path: `/pages/invite/index?eventId=${eventId}&type=invite`
-    });
+    };
   }
 });
