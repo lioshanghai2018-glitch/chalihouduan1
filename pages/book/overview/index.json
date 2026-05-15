@@ -1,3 +1,5 @@
 {
-  "usingComponents": {}
+  "navigationBarTitleText": "礼金簿",
+  "navigationBarBackgroundColor": "#2C3E50",
+  "navigationBarTextStyle": "white"
 }

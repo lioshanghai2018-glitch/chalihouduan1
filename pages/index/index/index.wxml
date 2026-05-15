@@ -1,4 +1,4 @@
-<view class="page">
+<view class="container">
   <!-- 搜索栏 -->
   <view class="search-bar">
     <view class="search-input-wrap">
@@ -11,24 +11,43 @@
   </view>
 
   <!-- 随礼记一笔 快捷入口 -->
-  <view class="gift-entry-card" bindtap="goGiftRecord">
-    <view class="gift-entry-left">
-      <view class="gift-entry-title">随礼记一笔</view>
-      <view class="gift-entry-sub">谁家办事，随了多少</view>
+  <view class="gift-entry-card">
+    <view class="gift-entry-left" bindtap="goAllBooks">
+      <view class="gift-entry-title">随礼记录</view>
+      <view class="gift-entry-sub">{{giftCount}}笔 共¥{{giftTotal}}</view>
     </view>
-    <view class="gift-entry-action">
+    <view class="gift-entry-action" bindtap="goGiftRecord">
       <text class="gift-entry-btn-text">记一笔</text>
       <view class="icon-arrow-right"></view>
+    </view>
+  </view>
+
+  <!-- 快捷功能按钮 -->
+  <view class="quick-actions">
+    <view class="action-card" bindtap="goInviteCreate">
+      <image class="action-icon-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232C3E50%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%272%27%20y%3D%274%27%20width%3D%2720%27%20height%3D%2716%27%20rx%3D%272%27%2F%3E%3Cpath%20d%3D%27m22%207-10%207L2%207%27%2F%3E%3C%2Fsvg%3E" mode="aspectFit"/>
+      <text class="action-title">宴席通知</text>
+      <text class="action-sub">生成电子请柬</text>
+    </view>
+    <view class="action-card" bindtap="goBanquetLedger">
+      <image class="action-icon-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232C3E50%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2019.5A2.5%202.5%200%200%201%206.5%2017H20%27%2F%3E%3Cpath%20d%3D%27M6.5%202H20v20H6.5A2.5%202.5%200%200%201%204%2019.5v-15A2.5%202.5%200%200%201%206.5%202z%27%2F%3E%3C%2Fsvg%3E" mode="aspectFit"/>
+      <text class="action-title">宴席账本</text>
+      <text class="action-sub">查看采购明细</text>
+    </view>
+    <view class="action-card" bindtap="goAnnualReport">
+      <image class="action-icon-img" src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%232C3E50%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cline%20x1%3D%2718%27%20y1%3D%2720%27%20x2%3D%2718%27%20y2%3D%2710%27%2F%3E%3Cline%20x1%3D%2712%27%20y1%3D%2720%27%20x2%3D%2712%27%20y2%3D%274%27%2F%3E%3Cline%20x1%3D%276%27%20y1%3D%2720%27%20x2%3D%276%27%20y2%3D%2714%27%2F%3E%3Cline%20x1%3D%272%27%20y1%3D%2720%27%20x2%3D%2722%27%20y2%3D%2720%27%2F%3E%3C%2Fsvg%3E" mode="aspectFit"/>
+      <text class="action-title">年度账单</text>
+      <text class="action-sub">年度人情总览</text>
     </view>
   </view>
 
   <!-- 我的礼金簿 -->
   <view class="section-title-row">
     <text class="section-title">我的礼金簿</text>
-    <text class="section-more" bindtap="goAllBooks">查看全部</text>
+    <text class="section-more" bindtap="goAllBooks">查看详情</text>
   </view>
   <view class="book-list">
-    <view class="book-card card" wx:for="{{books}}" wx:key="id"
+    <view class="book-card card" wx:for="{{receiveBooks}}" wx:key="id"
     bindtap="goBookDetail" data-id="{{item.id}}"
     bindlongpress="onBookLongPress" data-id="{{item.id}}" data-title="{{item.title}}" data-count="{{item.count}}">
       <view class="book-info">
@@ -37,7 +56,7 @@
       </view>
       <view class="book-stats">
         <text class="book-count">{{item.count}}人</text>
-        <text class="book-amount">{{item.total}}</text>
+        <text class="book-amount">{{item.isGive ? '+' : ''}}{{item.total}}</text>
         <view class="icon-arrow-right-sm"></view>
       </view>
     </view>
@@ -49,9 +68,10 @@
     <text class="section-more" bindtap="goCalendar">日历</text>
   </view>
   <view class="feast-list card">
-    <view class="feast-item" wx:for="{{calendars}}" wx:key="id" bindtap="onShowBanquet" data-id="{{item.id}}">
+    <view class="feast-item" wx:for="{{calendars}}" wx:key="id">
       <view class="feast-left">
-        <text class="feast-name">{{item.name}}</text>
+        <text class="feast-name" bindtap="goToBanquetDetail" data-name="{{item.name}}" data-date="{{item.date}}">{{item.name}}</text>
+        <text class="feast-type">{{getTypeName(item.type)}}</text>
       </view>
       <view class="feast-right">
         <text class="feast-date">{{item.dateStr}}</text>
@@ -115,74 +135,6 @@
   </view>
   <view class="voice-panel-cancel" bindtap="hideVoicePanel">
     <text>取消</text>
-  </view>
-</view>
-
-<!-- 宴席 Bottom Sheet -->
-<view class="bottom-sheet-mask {{showBottomSheet ? 'show' : ''}}" bindtap="closeBottomSheet"></view>
-<view class="bottom-sheet {{showBottomSheet ? 'show' : ''}}" catchtap="noop">
-  <!-- 拖动指示器 -->
-  <view class="drag-handle"></view>
-
-  <!-- 宴席信息头部 -->
-  <view class="sheet-header">
-    <view class="sheet-header-row">
-      <text class="sheet-title">{{currentBanquet.name}}</text>
-      <view class="sheet-delete-icon" bindtap="onDeleteBanquet">
-        <view class="delete-icon"></view>
-      </view>
-    </view>
-    <view class="sheet-info-row">
-      <text class="sheet-info-text">{{currentBanquet.dateStr}}</text>
-    </view>
-  </view>
-
-  <view class="sheet-divider"></view>
-
-  <!-- 人情往来 -->
-  <view class="sheet-section-label">人情往来</view>
-  <view class="sheet-records">
-    <view class="record-row" wx:for="{{currentBanquet.records}}" wx:key="id">
-      <view class="record-left">
-        <view class="record-dir {{item.direction}}">
-          <text class="dir-label">{{item.direction === 'give' ? '随礼' : '收礼'}}</text>
-        </view>
-      </view>
-      <view class="record-right">
-        <text class="record-amount {{item.direction}}">¥{{item.amount}}</text>
-        <text class="record-date">{{item.dateStr}}</text>
-      </view>
-    </view>
-
-    <!-- 无记录提示 -->
-    <view class="records-empty" wx:if="{{currentBanquet.records.length === 0}}">
-      <text>暂无人情记录</text>
-    </view>
-  </view>
-
-  <!-- 差额汇总 -->
-  <view class="sheet-balance" wx:if="{{currentBanquet.balance !== 0}}">
-    <view class="balance-box">
-      <text class="balance-label">差额</text>
-      <text class="balance-text {{currentBanquet.balance > 0 ? 'positive' : 'negative'}}">
-        {{currentBanquet.balance > 0 ? '你收多' : '你随多'}}
-      </text>
-      <text class="balance-amount {{currentBanquet.balance > 0 ? 'positive' : 'negative'}}">
-        ¥{{currentBanquet.balance > 0 ? currentBanquet.balance : -currentBanquet.balance}}
-      </text>
-    </view>
-  </view>
-
-  <view class="sheet-divider"></view>
-
-  <!-- 底部按钮 -->
-  <view class="sheet-footer">
-    <view class="sheet-btn sheet-btn-light" bindtap="goToCalendar">
-      <text>日历中查看</text>
-    </view>
-    <view class="sheet-btn sheet-btn-dark" bindtap="addReminder">
-      <text>添加提醒</text>
-    </view>
   </view>
 </view>
 

@@ -1,0 +1,34 @@
+<view class="day-page">
+  <!-- header -->
+  <view class="header">
+    <text class="header-month">5.{{year}}</text>
+    <view class="header-day-box">
+      <text class="header-day">{{dayNum}}</text>
+    </view>
+    <text class="header-count">{{events.length}}场宴席</text>
+  </view>
+
+  <!-- event rows -->
+  <view class="event-list" wx:if="{{events.length > 0}}">
+    <view wx:for="{{events}}" wx:key="_id" class="event-row" bindtap="viewGift" data-name="{{item.name}}">
+      <view class="event-left">
+        <text class="event-name">{{item.name}}</text>
+        <text class="event-meta">{{item.event_time || '全天'}}  {{item.address || ''}}</text>
+      </view>
+      <view class="event-nums">
+        <text class="num-gold">{{item.giftCount || 0}} 收</text>
+        <text class="num-dark">{{item.giveCount || 0}} 随</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- empty -->
+  <view class="empty" wx:if="{{events.length === 0}}">
+    <text class="empty-t">这天没有宴席安排</text>
+  </view>
+
+  <!-- add -->
+  <view class="bottom-bar">
+    <view class="add-btn" bindtap="addEvent">+ 添加宴席</view>
+  </view>
+</view>

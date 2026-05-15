@@ -1,0 +1,77 @@
+<view class="annual-bill-page">
+  <view class="year-selector">
+    <view class="year-arrow" bindtap="prevYear">
+      <text class="arrow-left"></text>
+    </view>
+    <text class="year-text">{{currentYear}}年</text>
+    <view class="year-arrow" bindtap="nextYear">
+      <text class="arrow-right"></text>
+    </view>
+  </view>
+  <view class="year-dots">
+    <view wx:for="{{availableYears}}" wx:key="*this" class="dot {{item === currentYear ? 'dot-active' : ''}}"></view>
+  </view>
+  <view class="hero-section">
+    <text class="hero-label">年随礼支出</text>
+    <view class="hero-amount-wrap">
+      <text class="hero-currency">¥</text>
+      <text class="hero-amount">{{totalAmountDisplay}}</text>
+    </view>
+  </view>
+  <view class="no-data-tip" wx:if="{{!hasData}}">
+    <text class="no-data-text">没有人情往来的记录</text>
+  </view>
+  <view class="stats-row">
+    <view class="stat-card">
+      <text class="stat-value">{{giftCount}}</text>
+      <text class="stat-label">随礼次数</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{banquetCount}}</text>
+      <text class="stat-label">宴席场次</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{maxAmountDisplay}}</text>
+      <text class="stat-label">最高单笔</text>
+    </view>
+  </view>
+  <view class="section-card">
+    <text class="section-title">月度趋势</text>
+    <view class="chart-container">
+      <view wx:for="{{monthlyData}}" wx:key="month" class="chart-bar-wrap" bindtap="onBarTap" data-month="{{item.month}}">
+        <view class="chart-bar-bg">
+          <view class="chart-bar-fill" style="height: {{item.barHeight}}%;"></view>
+        </view>
+        <text class="chart-bar-label">{{item.month}}</text>
+      </view>
+    </view>
+  </view>
+  <view class="section-card" wx:if="{{topRecipients.length > 0}}">
+    <text class="section-title">人情排行榜</text>
+    <view class="rank-list">
+      <view wx:for="{{topRecipients}}" wx:key="index" class="rank-item">
+        <view class="rank-index {{index < 3 ? 'rank-gold' : ''}}">{{index + 1}}</view>
+        <view class="rank-info">
+          <text class="rank-name">{{item.name}}</text>
+          <text class="rank-relation">{{item.relation}}</text>
+        </view>
+        <text class="rank-amount">¥{{item.amount}}</text>
+      </view>
+    </view>
+  </view>
+  <canvas canvas-id="posterCanvas" style="width:600rpx;height:1068rpx;" disable-scroll="true"></canvas>
+  <view class="share-btn-wrap" wx:if="{{hasData}}">
+    <view class="share-btn" bindtap="generatePoster">
+      <text class="share-btn-text">生成年度海报</text>
+    </view>
+  </view>
+  <view class="poster-modal" wx:if="{{showPoster}}" bindtap="closePoster">
+    <view class="poster-content" catchtap="">
+      <image class="poster-image" src="{{posterImagePath}}" mode="widthFix"></image>
+      <view class="poster-actions">
+        <view class="poster-action-btn" bindtap="savePoster"><text>保存到相册</text></view>
+        <view class="poster-action-btn" bindtap="shareToFriend"><text>发给朋友</text></view>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,17 +1,16 @@
-const api = require('../../../utils/api.js');
-
 Page({
   data: {
     books: [],
+    receiveBooks: [],
     calendars: [],
     searchValue: '',
     showActionSheet: false,
     showVoicePanel: false,
-    showBottomSheet: false,
-    currentBanquet: {},
     showExpiredMask: false,
     memberStatus: '',
-    trialDays: 0
+    trialDays: 0,
+    giftCount: 0,
+    giftTotal: 0
   },
   onLoad() {
     this.loadData();
@@ -19,9 +18,7 @@ Page({
   onShow() {
     const app = getApp();
     if (app.globalData.needPassword && !app.globalData.isUnlocked) {
-      wx.redirectTo({
-        url: '/pages/user/lock/index'
-      });
+      wx.redirectTo({ url: '/pages/user/lock/index' });
       return;
     }
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
@@ -30,44 +27,75 @@ Page({
     this.checkMembership();
   },
   checkMembership() {
-    api.getMembershipStatus().then(res => {
-      let showExpiredMask = false;
-      let memberStatus = res.status;
-      let trialDays = res.days_left || 0;
-      if (res.status === 'expired') {
-        showExpiredMask = true;
+    const db = wx.cloud.database();
+    const _ = db.command;
+    const openid = getApp().globalData.openid || '';
+    db.collection('memberships').where({ _openid: openid, is_active: true }).orderBy('end_date', 'desc').limit(1).get().then(res => {
+      if (res.data && res.data.length > 0) {
+        const membership = res.data[0];
+        const now = new Date();
+        const endDate = new Date(membership.end_date);
+        const isActive = endDate > now;
+        const daysLeft = isActive ? Math.ceil((endDate - now) / (24 * 60 * 60 * 1000)) : 0;
+        this.setData({
+          showExpiredMask: !isActive,
+          memberStatus: isActive ? 'active' : 'expired',
+          trialDays: daysLeft
+        });
+      } else {
+        this.setData({ showExpiredMask: false, memberStatus: 'none', trialDays: 0 });
       }
-      this.setData({ showExpiredMask, memberStatus, trialDays });
     }).catch(() => {});
   },
   loadData() {
-    Promise.all([api.getBookList(), api.getUpcoming()]).then(([booksRes, eventsRes]) => {
-      const books = booksRes.books.map(book => ({
-        ...book,
-        type: book.event_type,
-        date: book.event_date,
-        location: book.location
-      }));
+    const db = wx.cloud.database();
+    const _ = db.command;
+    const openid = getApp().globalData.openid || '';
 
-      const calendars = eventsRes.events.map(event => {
+    db.collection('books').where({ _openid: openid }).get().then(res => {
+      const books = (res.data || []).map(book => {
+        const isGiveBook = book.type === '随礼';
+        return {
+          id: book._id,
+          title: book.name,
+          type: book.type || 'other',
+          date: book.date || '',
+          count: book.record_count || 0,
+          total: isGiveBook ? (book.give_total || 0) : (book.receive_total || 0),
+          isGive: isGiveBook
+        };
+      });
+      const receiveBooks = books.filter(b => !b.isGive);
+      this.setData({ books, receiveBooks });
+    }).catch(err => console.error('books err', err));
+
+    db.collection('events').where({ _openid: openid }).orderBy('event_date', 'desc').get().then(res => {
+      const calendars = (res.data || []).map(event => {
         const dateObj = new Date(event.event_date);
         const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
         const dateStr = (dateObj.getMonth() + 1) + '月' + dateObj.getDate() + '日 ' + weekdays[dateObj.getDay()];
         return {
-          id: event.id,
-          name: event.title,
-          type: event.event_type,
+          id: event._id,
+          name: event.name,
+          type: event.event_type || 'other',
           date: event.event_date,
-          time: event.event_time,
-          location: event.location,
+          location: event.location || '',
           dateStr
         };
       });
+      this.setData({ calendars });
+    }).catch(err => console.error('events err', err));
 
-      this.setData({ books, calendars });
-    }).catch(err => {
-      wx.showToast({ title: '加载失败', icon: 'none' });
-    });
+    db.collection('records').where({ _openid: openid }).get().then(res => {
+      const records = res.data || [];
+      const receive = records.filter(r => r.direction === 'receive').reduce((s, r) => s + r.amount, 0);
+      const giveRecords = records.filter(r => r.direction === 'give');
+      const give = giveRecords.reduce((s, r) => s + r.amount, 0);
+      this.setData({
+        receiveTotal: receive, giveTotal: give, balance: give - receive,
+        giftCount: giveRecords.length, giftTotal: give
+      });
+    }).catch(err => console.error('records err', err));
   },
   onSearch(e) {
     const name = (e.detail.value || this.data.searchValue).trim();
@@ -113,12 +141,16 @@ Page({
       confirmColor: '#C0392B',
       success: (res) => {
         if (res.confirm) {
-          api.deleteBook(id).then(() => {
-            const books = this.data.books.filter(b => b.id !== id);
-            this.setData({ books });
-            wx.showToast({ title: '已删除', icon: 'none' });
-          }).catch(() => {
-            wx.showToast({ title: '删除失败', icon: 'none' });
+          const db = wx.cloud.database();
+          db.collection('records').where({ book_id: id }).get().then(records => {
+            const batch = db.batch();
+            records.data.forEach(r => batch.remove(db.collection('records').doc(r._id)));
+            batch.remove(db.collection('books').doc(id)).commit().then(() => {
+              this.loadData();
+              wx.showToast({ title: '已删除', icon: 'none' });
+            }).catch(() => {
+              wx.showToast({ title: '删除失败', icon: 'none' });
+            });
           });
         }
       }
@@ -130,6 +162,15 @@ Page({
   goSearchResult(e) {
     const name = e.currentTarget.dataset.name;
     wx.navigateTo({ url: '/pages/search/result/index?name=' + encodeURIComponent(name) });
+  },
+  goToSearchResult(e) {
+    const name = e.currentTarget.dataset.name;
+    wx.navigateTo({ url: '/pages/search/result/index?name=' + encodeURIComponent(name) });
+  },
+  goToBanquetDetail(e) {
+    const name = e.currentTarget.dataset.name;
+    const date = e.currentTarget.dataset.date;
+    wx.navigateTo({ url: '/pages/calendar/day/index?date=' + date });
   },
   toggleActionSheet() {
     this.setData({ showActionSheet: !this.data.showActionSheet });
@@ -146,40 +187,45 @@ Page({
     this.setData({ showActionSheet: false });
     wx.navigateTo({ url: '/pages/invite/create/index' });
   },
+  goBanquetLedger() {
+    wx.navigateTo({ url: '/pages/banquet/account/account' });
+  },
+  goAnnualReport() {
+    wx.navigateTo({ url: '/pages/bill/annual/index' });
+  },
   goNewBook() {
     this.setData({ showActionSheet: false });
-    api.getMembershipStatus().then(res => {
-      const isVip = res.status === 'active' && res.plan_type !== 'trial';
-      if (!isVip && this.data.books.length >= 3) {
-        wx.showModal({
-          title: '簿册已满',
-          content: '免费用户最多3本簿册，开通会员可无限创建',
-          confirmText: '开通会员',
-          cancelText: '再想想',
-          success: (modalRes) => {
-            if (modalRes.confirm) {
-              wx.navigateTo({ url: '/pages/user/membership/index' });
+    const db = wx.cloud.database();
+    const openid = getApp().globalData.openid;
+    if (!openid) { wx.showToast({ title: '用户未登录', icon: 'none' }); return; }
+    wx.showModal({
+      title: '新建簿',
+      editable: true,
+      placeholderText: '输入簿名，如：结婚簿',
+      success: (modalRes) => {
+        if (modalRes.confirm && modalRes.content) {
+          db.collection('books').add({
+            data: {
+              _openid: openid,
+              name: modalRes.content,
+              type: 'other',
+              date: '',
+              record_count: 0,
+              receive_total: 0,
+              give_total: 0,
+              created_at: new Date()
             }
-          }
-        });
-        return;
-      }
-      wx.showModal({
-        title: '新建簿',
-        editable: true,
-        placeholderText: '输入簿名，如：结婚簿',
-        success: (modalRes) => {
-          if (modalRes.confirm && modalRes.content) {
-            api.createBook({ title: modalRes.content, event_type: 'other' }).then(() => {
-              wx.showToast({ title: '已创建：' + modalRes.content, icon: 'none' });
-              this.loadData();
-            }).catch(() => {
-              wx.showToast({ title: '创建失败', icon: 'none' });
-            });
-          }
+          }).then(res => {
+            console.log('book created:', res);
+            wx.showToast({ title: '已创建：' + modalRes.content, icon: 'none' });
+            this.loadData();
+          }).catch(err => {
+            console.error('create book error:', err);
+            wx.showToast({ title: '创建失败', icon: 'none' });
+          });
         }
-      });
-    }).catch(() => {});
+      }
+    });
   },
   showVoicePanel() {
     this.setData({ showVoicePanel: true });
@@ -192,75 +238,8 @@ Page({
     wx.navigateTo({ url: '/pages/record/manual/index' });
   },
   getTypeName(type) {
-    const typeMap = { wedding: '结婚', move: '搬迁', college: '升学', baby: '满月', other: '其他' };
+    const typeMap = { wedding: '结婚', move: '搬迁', college: '升学', baby: '满月', other: '其他', 囍: '结婚', 庆: '庆祝', 聚: '聚会', 葬: '丧事' };
     return typeMap[type] || type;
-  },
-  onShowBanquet(e) {
-    const id = e.currentTarget.dataset.id;
-    const banquet = this.data.calendars.find(b => b.id === id);
-    if (banquet) {
-      // 提取人名（去除宴席类型后缀）
-      const name = banquet.name.replace(/(搬迁宴|满月酒|婚宴|寿宴|丧宴|宴席|酒席|升学宴|乔迁宴)$/, '').trim();
-      // 用姓名搜索该人所有记录
-      api.searchRecord(name).then(res => {
-        const records = res.records.map(r => ({
-          ...r,
-          dateStr: r.record_date ? r.record_date.substring(5) : ''
-        }));
-        let receiveTotal = 0;
-        let giveTotal = 0;
-        records.forEach(r => {
-          if (r.direction === 'receive') receiveTotal += r.amount;
-          else giveTotal += r.amount;
-        });
-        const balance = giveTotal - receiveTotal;
-        this.setData({
-          currentBanquet: {
-            ...banquet,
-            name: name,
-            records,
-            balance,
-            receiveTotal,
-            giveTotal,
-            date: banquet.date,
-            dateStr: banquet.dateStr,
-            location: banquet.location
-          },
-          showBottomSheet: true
-        });
-      }).catch(() => {});
-    }
-  },
-  onDeleteBanquet() {
-    const { id, name } = this.data.currentBanquet;
-    wx.showModal({
-      title: '确认删除',
-      content: '删除「' + name + '」的宴席？',
-      confirmText: '删除',
-      confirmColor: '#C0392B',
-      success: (res) => {
-        if (res.confirm) {
-          api.deleteEvent(id).then(() => {
-            const calendars = this.data.calendars.filter(b => b.id !== id);
-            this.setData({ calendars });
-            this.closeBottomSheet();
-            wx.showToast({ title: '已删除', icon: 'none' });
-          }).catch(() => {
-            wx.showToast({ title: '删除失败', icon: 'none' });
-          });
-        }
-      }
-    });
-  },
-  closeBottomSheet() {
-    this.setData({ showBottomSheet: false, currentBanquet: {} });
-  },
-  goToCalendar() {
-    this.closeBottomSheet();
-    this.goCalendar();
-  },
-  addReminder() {
-    wx.showToast({ title: '提醒功能开发中', icon: 'none' });
   },
   closeExpiredMask() {
     this.setData({ showExpiredMask: false });

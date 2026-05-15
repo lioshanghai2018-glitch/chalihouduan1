@@ -2,7 +2,7 @@
   min-height: 100vh;
   padding: 24rpx;
   padding-bottom: 220rpx;
-  background: var(--color-bg);
+  background: #F8F6F2;
 }
 
 .top-bar {
@@ -22,8 +22,8 @@
 .back-arrow {
   width: 20rpx;
   height: 20rpx;
-  border-left: 4rpx solid var(--color-text);
-  border-bottom: 4rpx solid var(--color-text);
+  border-left: 4rpx solid #2C3E50;
+  border-bottom: 4rpx solid #2C3E50;
   transform: rotate(45deg);
 }
 
@@ -31,7 +31,7 @@
   flex: 1;
   font-size: 34rpx;
   font-weight: bold;
-  color: var(--color-text);
+  color: #2C3E50;
   text-align: center;
   margin-right: 64rpx;
 }
@@ -43,13 +43,14 @@
 .section-title {
   font-size: 32rpx;
   font-weight: bold;
-  color: var(--color-text);
+  color: #2C3E50;
   margin-bottom: 16rpx;
   margin-top: 24rpx;
 }
 
+/* plan card */
 .plan-card {
-  background: var(--color-card);
+  background: #FFFFFF;
   border-radius: 16rpx;
   padding: 24rpx;
   margin-bottom: 16rpx;
@@ -86,54 +87,46 @@
   color: #999;
 }
 
-/* 会员权益列表 */
-.benefits-list {
-  background: var(--color-card);
+/* benefits card */
+.benefits-card {
+  background: #FFFFFF;
   border-radius: 16rpx;
   padding: 24rpx;
   margin-bottom: 24rpx;
 }
 
-.benefit-item {
+.benefits-grid {
   display: flex;
-  align-items: flex-start;
-  margin-bottom: 24rpx;
+  gap: 24rpx;
 }
 
-.benefit-item:last-child {
-  margin-bottom: 0;
-}
-
-.benefit-icon {
-  width: 48rpx;
-  font-size: 32rpx;
-  color: #D4A853;
-  text-align: center;
-  margin-right: 16rpx;
-  flex-shrink: 0;
-}
-
-.benefit-text {
+.benefit-col {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  flex: 1;
+  gap: 20rpx;
+}
+
+.benefit-item {
+  display: flex;
+  flex-direction: column;
 }
 
 .benefit-title {
   font-size: 28rpx;
-  font-weight: 600;
-  color: #2C3E50;
-  margin-bottom: 2rpx;
+  font-weight: bold;
+  color: #333333;
+  margin-bottom: 4rpx;
 }
 
 .benefit-desc {
   font-size: 22rpx;
-  color: #999;
+  color: #999999;
 }
 
-/* 兑换码 */
+/* redeem */
 .redeem-card {
-  background: var(--color-card);
+  background: #FFFFFF;
   border-radius: 16rpx;
   padding: 24rpx;
   margin-bottom: 24rpx;
@@ -161,16 +154,12 @@
 }
 
 .redeem-btn {
-  background: linear-gradient(135deg, #2C3E50, #34495E);
+  background: #2C3E50;
   color: #FFF;
   padding: 20rpx 32rpx;
   border-radius: 12rpx;
   font-size: 28rpx;
-}
-
-.redeem-hint {
-  font-size: 22rpx;
-  color: #999;
+  font-weight: bold;
 }
 
 .bottom-action {

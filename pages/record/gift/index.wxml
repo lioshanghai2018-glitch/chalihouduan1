@@ -16,8 +16,8 @@
 
     <view class="form-item">
       <text class="form-label">选择簿</text>
-      <picker class="date-picker" mode="selector" bindchange="onBookChange" value="{{selectedBookIndex}}" range="{{bookList}}" range-key="title">
-        <view class="picker-value">{{selectedBookId ? (bookList[selectedBookIndex] ? bookList[selectedBookIndex].title : '选择簿') : '选择簿'}}</view>
+      <picker class="date-picker" mode="selector" bindchange="onBookChange" value="{{selectedBookIndex}}" range="{{bookList}}" range-key="name">
+        <view class="picker-value">{{selectedBookId ? (bookList[selectedBookIndex] && bookList[selectedBookIndex].name ? bookList[selectedBookIndex].name : '选择簿') : '选择簿'}}</view>
       </picker>
     </view>
 

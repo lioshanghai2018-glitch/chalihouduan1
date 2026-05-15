@@ -1,0 +1,125 @@
+.day-page {
+  min-height: 100vh;
+  background: #F8F6F2;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+/* header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 32rpx 24rpx;
+  background: #FFFFFF;
+}
+.header-month {
+  font-size: 28rpx;
+  color: #999;
+  width: 120rpx;
+}
+.header-day-box {
+  width: 96rpx;
+  height: 96rpx;
+  background: #2C3E50;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.header-day {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #D4A853;
+}
+.header-count {
+  font-size: 26rpx;
+  color: #2C3E50;
+  width: 120rpx;
+  text-align: right;
+}
+
+/* event list */
+.event-list {
+  padding: 16rpx 24rpx 140rpx;
+}
+.event-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  margin-bottom: 12rpx;
+  gap: 16rpx;
+}
+.event-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  min-width: 0;
+}
+.event-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #2C3E50;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.event-meta {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* nums - big */
+.event-nums {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  flex-shrink: 0;
+  align-items: flex-end;
+}
+.num-gold {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #D4A853;
+}
+.num-dark {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2C3E50;
+}
+
+/* empty */
+.empty {
+  display: flex;
+  justify-content: center;
+  padding: 200rpx 0;
+}
+.empty-t {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* bottom */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24rpx 32rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  background: #FFFFFF;
+  z-index: 100;
+}
+.add-btn {
+  border: 2rpx dashed #D4A853;
+  border-radius: 8rpx;
+  padding: 24rpx 0;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #D4A853;
+}

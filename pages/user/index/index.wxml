@@ -55,45 +55,31 @@
   <!-- 权益说明 -->
   <view class="benefits-card card">
     <text class="benefits-title">会员权益</text>
-    <view class="benefits-list">
-      <view class="benefit-item">
-        <text class="benefit-icon">∞</text>
-        <view class="benefit-text">
+    <view class="benefits-grid">
+      <view class="benefit-col">
+        <view class="benefit-item">
           <text class="benefit-title">无限簿册</text>
           <text class="benefit-desc">随记随建不封顶</text>
         </view>
-      </view>
-      <view class="benefit-item">
-        <text class="benefit-icon">☁</text>
-        <view class="benefit-text">
+        <view class="benefit-item">
           <text class="benefit-title">云端备份</text>
           <text class="benefit-desc">换手机数据不丢</text>
         </view>
-      </view>
-      <view class="benefit-item">
-        <text class="benefit-icon">✉</text>
-        <view class="benefit-text">
+        <view class="benefit-item">
           <text class="benefit-title">办事通知</text>
           <text class="benefit-desc">生成邀请卡分享亲友</text>
         </view>
       </view>
-      <view class="benefit-item">
-        <text class="benefit-icon">♦</text>
-        <view class="benefit-text">
+      <view class="benefit-col">
+        <view class="benefit-item">
           <text class="benefit-title">宴席提醒</text>
           <text class="benefit-desc">提前提醒不忘随礼</text>
         </view>
-      </view>
-      <view class="benefit-item">
-        <text class="benefit-icon">☰</text>
-        <view class="benefit-text">
+        <view class="benefit-item">
           <text class="benefit-title">人情账本</text>
           <text class="benefit-desc">跨簿统计回礼有数</text>
         </view>
-      </view>
-      <view class="benefit-item">
-        <text class="benefit-icon">🎤</text>
-        <view class="benefit-text">
+        <view class="benefit-item">
           <text class="benefit-title">语音查礼</text>
           <text class="benefit-desc">说句话就能查记录</text>
         </view>

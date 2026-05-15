@@ -30,7 +30,10 @@
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d, ensure_ascii=False, indent=2\\)\\)\")",
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('records count:', len\\(d.get\\('records', []\\)\\)\\); [print\\(r.get\\('name'\\), r.get\\('amount'\\), r.get\\('direction'\\)\\) for r in d.get\\('records', []\\)]\")",
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('records:', len\\(d.get\\('records', []\\)\\)\\); [print\\(r.get\\('name'\\), r.get\\('amount'\\), r.get\\('direction'\\)\\) for r in d.get\\('records', []\\)]\")",
-      "Bash(node *)"
+      "Bash(node *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(dir h:\\\\zhuom\\\\查礼设计\\\\\" 2>nul || echo not *)"
     ]
   }
 }

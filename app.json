@@ -13,11 +13,14 @@
     "pages/invite/create/index",
     "pages/invite/index",
     "pages/calendar/index/index",
+    "pages/calendar/day/index",
     "pages/user/index/index",
     "pages/user/privacy/index",
     "pages/user/membership/index",
     "pages/user/invite/index",
-    "pages/welcome/redeem/index"
+    "pages/welcome/redeem/index",
+    "pages/banquet/account/account",
+    "pages/bill/annual/index"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -43,5 +46,6 @@
       }
     ]
   },
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "cloud": true
 }

@@ -45,6 +45,9 @@ Page({
   onAddToCalendar() {
     this.setData({ showAddConfirm: true });
   },
+  onSaveLocal() {
+    wx.showToast({ title: '保存功能开发中', icon: 'none' });
+  },
   confirmAdd() {
     const { eventData } = this.data;
     if (!eventData) return;

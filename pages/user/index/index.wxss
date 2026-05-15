@@ -365,37 +365,28 @@
   margin-bottom: 24rpx;
 }
 
-.benefits-list {
+.benefits-grid {
+  display: flex;
+  gap: 24rpx;
+}
+
+.benefit-col {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 24rpx;
+  gap: 20rpx;
 }
 
 .benefit-item {
   display: flex;
-  align-items: flex-start;
-}
-
-.benefit-icon {
-  width: 48rpx;
-  font-size: 32rpx;
-  color: #D4A853;
-  text-align: center;
-  margin-right: 16rpx;
-  flex-shrink: 0;
-}
-
-.benefit-text {
-  display: flex;
   flex-direction: column;
-  flex: 1;
 }
 
 .benefit-title {
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: bold;
   color: #2C3E50;
-  margin-bottom: 2rpx;
+  margin-bottom: 4rpx;
 }
 
 .benefit-desc {

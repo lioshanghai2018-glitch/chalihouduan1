@@ -24,11 +24,14 @@
 
     <!-- 操作按钮 -->
     <view class="action-btns">
+      <view class="action-btn add-btn" bindtap="onAddToCalendar">
+        <text>添加到日历</text>
+      </view>
       <view class="action-btn share-btn" bindtap="onShare">
         <text>分享给好友</text>
       </view>
-      <view class="action-btn add-btn" bindtap="onAddToCalendar">
-        <text>添加到日历</text>
+      <view class="action-btn save-btn" bindtap="onSaveLocal">
+        <text>保存到本地</text>
       </view>
     </view>
 

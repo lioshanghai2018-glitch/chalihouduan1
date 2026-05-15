@@ -118,17 +118,14 @@
       </view>
 
       <!-- 底部操作区 -->
-      <view class="action-area">
-        <view class="action-btn action-primary" bindtap="onShare">
-          <text class="action-icon-wechat"></text>
-          <text class="action-btn-text">发送给好友</text>
+      <view class="action-btns">
+        <view class="action-btn add-btn" bindtap="onShare">
+          <text class="action-btn-text">发给朋友</text>
         </view>
-        <view class="action-btn" bindtap="onSaveImage">
-          <text class="action-icon-save"></text>
+        <view class="action-btn share-btn" bindtap="onSaveImage">
           <text class="action-btn-text">保存图片</text>
         </view>
-        <view class="action-btn" bindtap="onCopyText">
-          <text class="action-icon-copy"></text>
+        <view class="action-btn save-btn" bindtap="onCopyText">
           <text class="action-btn-text">复制文字</text>
         </view>
       </view>

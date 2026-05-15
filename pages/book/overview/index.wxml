@@ -1,56 +1,88 @@
-<view class="page">
-  <!-- 顶部双卡片 -->
-  <view class="summary-cards">
-    <view class="summary-card in-card">
-      <text class="card-label">收礼合计</text>
-      <text class="card-amount gold">¥{{totalIn}}</text>
-      <text class="card-count">{{totalInCount}}笔</text>
+<view class="overview-page">
+  <!-- top stats -->
+  <view class="stats-card">
+    <view class="stats-row-top">
+      <view class="stat-block">
+        <text class="stat-amount receive">¥{{receiveTotal}}</text>
+        <text class="stat-desc">收礼 {{receiveCount}}笔</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-block">
+        <text class="stat-amount give">¥{{giveTotal}}</text>
+        <text class="stat-desc">随礼 {{giveCount}}笔</text>
+      </view>
     </view>
-    <view class="summary-card out-card">
-      <text class="card-label">随礼合计</text>
-      <text class="card-amount navy">¥{{totalOut}}</text>
-      <text class="card-count">{{totalOutCount}}笔</text>
-    </view>
-  </view>
-
-  <!-- 人情净收支 -->
-  <view class="balance-row">
-    <text class="balance-label">人情净收支</text>
-    <text class="balance-value" style="color: {{balanceColor}}">{{balanceText}}</text>
-  </view>
-
-  <view class="divider"></view>
-
-  <!-- 搜索框 -->
-  <view class="search-bar">
-    <view class="search-input-wrap">
-      <view class="search-icon"></view>
-      <input class="search-input" placeholder="在所有簿查询..." value="{{searchValue}}" bindinput="onSearchInput" />
+    <view class="stats-balance">
+      <text class="balance-text {{balance >= 0 ? 'balance-positive' : 'balance-negative'}}">
+        {{balance >= 0 ? '收比随多' : '随比收多'}}¥{{balanceAbs}}
+      </text>
     </view>
   </view>
 
-  <!-- 人情往来总表 -->
-  <view class="table-card">
-    <!-- 表头 -->
-    <view class="table-header">
-      <text class="col-name">姓名</text>
-      <text class="col-in">收</text>
-      <text class="col-out">随</text>
-      <text class="col-balance">差额</text>
+  <!-- search -->
+  <view class="search-wrap">
+    <view class="search-input">
+      <text class="search-icon"></text>
+      <input placeholder="搜索姓名" placeholder-class="search-placeholder" bindinput="onSearch" value="{{keyword}}" />
     </view>
+  </view>
 
-    <!-- 数据行 -->
-    <view class="table-body">
-      <view class="table-row" wx:for="{{filteredList}}" wx:key="name" bindtap="goSearchResult" data-name="{{item.name}}">
-        <text class="col-name name-link">{{item.name}}</text>
-        <text class="col-in gold">¥{{item.inAmount}}</text>
-        <text class="col-out">¥{{item.outAmount}}</text>
-        <text class="col-balance {{item.balance >= 0 ? 'positive' : 'negative'}}">
-          {{item.balance >= 0 ? '+' : ''}}¥{{item.balance}}
+  <!-- person list -->
+  <view class="person-list">
+    <view wx:for="{{filteredPersons}}" wx:key="name" class="person-item" bindtap="onPersonTap" data-name="{{item.name}}">
+      <view class="person-left">
+        <text class="person-name">{{item.name}}</text>
+        <text class="person-count">{{item.receiveCount + item.giveCount}}笔往来</text>
+      </view>
+      <view class="person-center">
+        <view class="mini-stat">
+          <text class="mini-label">收</text>
+          <text class="mini-val receive">¥{{item.receiveTotal}}</text>
+        </view>
+        <view class="mini-stat">
+          <text class="mini-label">随</text>
+          <text class="mini-val give">¥{{item.giveTotal}}</text>
+        </view>
+      </view>
+      <view class="person-right">
+        <text class="person-balance {{item.balance >= 0 ? 'positive' : 'negative'}}">
+          {{item.balance >= 0 ? '+' : ''}}¥{{item.balanceAbs}}
         </text>
       </view>
-      <view class="empty-tip" wx:if="{{filteredList.length === 0}}">
-        <text>未找到匹配的人名</text>
+    </view>
+    <view wx:if="{{filteredPersons.length === 0}}" class="no-result">
+      <text class="no-result-text">暂无记录</text>
+    </view>
+  </view>
+
+  <!-- person detail popup -->
+  <view class="detail-mask" wx:if="{{showDetail}}" bindtap="closeDetail">
+    <view class="detail-popup" catchtap="">
+      <view class="detail-header">
+        <text class="detail-name">{{currentPerson.name}}</text>
+        <text class="detail-close" bindtap="closeDetail">×</text>
+      </view>
+      <view class="detail-summary">
+        <view class="detail-stat">
+          <text class="detail-stat-val receive">¥{{currentPerson.receiveTotal}}</text>
+          <text class="detail-stat-label">收礼 {{currentPerson.receiveCount}}笔</text>
+        </view>
+        <view class="detail-stat">
+          <text class="detail-stat-val give">¥{{currentPerson.giveTotal}}</text>
+          <text class="detail-stat-label">随礼 {{currentPerson.giveCount}}笔</text>
+        </view>
+      </view>
+      <view class="detail-records">
+        <view wx:for="{{currentPerson.records}}" wx:key="id" class="detail-record">
+          <view class="record-left">
+            <text class="record-tag {{item.direction === 'receive' ? 'tag-receive' : 'tag-give'}}">{{item.direction === 'receive' ? '收' : '随'}}</text>
+            <text class="record-event">{{item.event}}</text>
+          </view>
+          <view class="record-right">
+            <text class="record-amount {{item.direction === 'receive' ? 'receive' : 'give'}}">¥{{item.amount}}</text>
+            <text class="record-date">{{item.dateStr}}</text>
+          </view>
+        </view>
       </view>
     </view>
   </view>

@@ -1,0 +1,57 @@
+<view class="page">
+  <view class="event-header">
+    <view class="event-tag {{type}}">{{typeName}}</view>
+    <text class="event-name">{{eventName}}</text>
+    <text class="event-meta">{{eventDate}} · {{eventLocation}}</text>
+  </view>
+  <view class="stats-card">
+    <text class="stats-label">办酒支出</text>
+    <text class="stats-amount">¥{{totalExpense}}</text>
+    <view class="stats-footer">
+      <text class="stats-hint">礼金收入在礼金簿中查看</text>
+    </view>
+  </view>
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">支出明细</text>
+      <view class="add-btn" bindtap="showAddExpense"><text>+ 记一笔</text></view>
+    </view>
+    <view class="expense-list">
+      <view class="expense-item" wx:for="{{expenseList}}" wx:key="category" bindtap="editExpense" data-index="{{index}}">
+        <view class="expense-left">
+          <view class="expense-dot" style="background:{{item.color}}"></view>
+          <text class="expense-name">{{item.category}}</text>
+        </view>
+        <view class="expense-right">
+          <text class="expense-amount {{item.amount > 0 ? '' : 'zero'}}">{{item.amount > 0 ? '¥' + item.amount : '未记录'}}</text>
+          <text class="arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="mask {{showModal ? 'show' : ''}}" bindtap="hideAddExpense"></view>
+  <view class="bottom-sheet {{showModal ? 'show' : ''}}">
+    <view class="sheet-header">
+      <text class="sheet-title">记一笔支出</text>
+      <view class="sheet-close" bindtap="hideAddExpense">✕</view>
+    </view>
+    <view class="sheet-body">
+      <view class="amount-input">
+        <text class="amount-prefix">¥</text>
+        <input class="amount-field" type="digit" placeholder="0" value="{{inputAmount}}" bindinput="onAmountInput"/>
+      </view>
+      <view class="category-grid">
+        <view class="category-item {{selectedCategory === item.key ? 'selected' : ''}}" wx:for="{{categories}}" wx:key="key" bindtap="selectCategory" data-key="{{item.key}}">
+          <text class="category-name">{{item.name}}</text>
+        </view>
+      </view>
+      <view class="remark-input">
+        <input class="remark-field" placeholder="备注（选填）" value="{{inputRemark}}" bindinput="onRemarkInput"/>
+      </view>
+      <view class="sheet-actions">
+        <view class="btn-cancel" bindtap="hideAddExpense">取消</view>
+        <view class="btn-confirm" bindtap="confirmAdd">确认</view>
+      </view>
+    </view>
+  </view>
+</view>

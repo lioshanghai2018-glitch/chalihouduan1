@@ -1,384 +1,242 @@
 /* ============================================
-   查礼 - 欢迎页 V6 (Premium Design)
-   美学：新中式 + 书法意境 + 留白美学
+   查礼 - 登录页
    ============================================ */
 
 page {
-  /* 温暖米色背景，层次渐变 */
-  --bg-base: #F5F0E8;
-  --bg-warm: #EDE6D8;
-  --navy: #2C3E50;
-  --navy-light: rgba(44, 62, 80, 0.6);
-  --navy-faint: rgba(44, 62, 80, 0.15);
-  --gold: #C9A96E;
-  --gold-light: #D4B97A;
-  --text-muted: rgba(44, 62, 80, 0.4);
-  --text-sub: rgba(44, 62, 80, 0.5);
+  background: #faf8f5;
 }
 
-/* ============================================
-   结构
-   ============================================ */
-
-.page {
+.page-login {
   min-height: 100vh;
+  background: #faf8f5;
+  display: flex;
+  flex-direction: column;
   position: relative;
   overflow: hidden;
 }
 
-/* 背景纹理层 */
-.bg-texture {
+/* 顶部装饰弧 */
+.top-arc {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background:
-    radial-gradient(ellipse at 30% 15%, var(--bg-warm) 0%, transparent 50%),
-    radial-gradient(ellipse at 70% 85%, var(--bg-warm) 0%, transparent 45%),
-    linear-gradient(165deg, #F8F5EF 0%, var(--bg-base) 40%, #EEE8DE 100%);
-}
-
-/* 装饰性几何 */
-.deco-geometric {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%) translateY(-50%);
+  width: 320vw;
+  max-width: 1000px;
+  height: 200vw;
+  max-height: 600px;
+  background: #efedef;
+  border-radius: 0 0 100% 100%;
+  opacity: 0.6;
   pointer-events: none;
+  z-index: 0;
 }
 
-.geo-circle {
-  position: absolute;
-  border-radius: 50%;
-  border: 1rpx solid var(--navy-faint);
-}
-
-.geo-1 {
-  width: 450rpx;
-  height: 450rpx;
-  top: -180rpx;
-  right: -120rpx;
-  opacity: 0.5;
-}
-
-.geo-2 {
-  width: 280rpx;
-  height: 280rpx;
-  bottom: -80rpx;
-  left: -80rpx;
-  opacity: 0.35;
-}
-
-.geo-line {
-  position: absolute;
-  height: 1rpx;
-  background: linear-gradient(90deg, transparent, var(--navy-faint), transparent);
-  opacity: 0.4;
-}
-
-.geo-line-1 {
-  width: 200rpx;
-  top: 22%;
-  left: 8%;
-  transform: rotate(-8deg);
-}
-
-.geo-line-2 {
-  width: 150rpx;
-  bottom: 28%;
-  right: 12%;
-  transform: rotate(12deg);
-}
-
-/* ============================================
-   主内容区
-   ============================================ */
-
-.content {
-  position: relative;
-  z-index: 1;
+/* 主内容 */
+.main-content {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 100vh;
-  padding: 160rpx 60rpx 80rpx;
+  justify-content: center;
+  padding: 0 48rpx;
+  width: 100%;
+  max-width: 1200rpx;
+  margin: 0 auto;
+  z-index: 10;
   box-sizing: border-box;
 }
 
-/* ============================================
-   Logo 书法区
-   ============================================ */
-
-.logo-zone {
+/* Logo 区域 */
+.identity-group {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 56rpx;
-  animation: breathe 4s ease-in-out infinite;
+  justify-content: center;
+  flex-grow: 1;
+  margin-top: 200rpx;
+  margin-bottom: 128rpx;
 }
 
 .logo-text {
-  display: flex;
-  align-items: baseline;
-  margin-bottom: 12rpx;
-}
-
-.char {
-  font-size: 108rpx;
+  font-size: 96rpx;
   font-weight: 600;
-  color: var(--navy);
-  letter-spacing: 28rpx;
-  font-family: "KaiTi", "STKaiti", "楷体", "FangSong", "仿宋", "SimSun", serif;
-  /* 笔触阴影，模拟墨迹厚重感 */
-  text-shadow:
-    3rpx 3rpx 0 rgba(44, 62, 80, 0.1),
-    -1rpx -1rpx 0 rgba(44, 62, 80, 0.06);
-  /* 轻微倾斜，模拟手写 */
-  transform: skewX(-1deg);
-  /* 增加厚重感 */
-  font-smooth: antialiased;
-  -webkit-font-smoothing: antialiased;
+  color: #162839;
+  letter-spacing: 0.1em;
 }
 
-.char-gap {
-  width: 36rpx;
-}
-
-/* 书法横线装饰 */
-.logo-stroke {
-  width: 160rpx;
+.gold-line {
+  width: 96rpx;
   height: 4rpx;
-  background: linear-gradient(90deg,
-    transparent 0%,
-    var(--gold) 20%,
-    var(--gold-light) 50%,
-    var(--gold) 80%,
-    transparent 100%
-  );
-  border-radius: 2rpx;
-  margin-bottom: 16rpx;
-  /* 飞白效果 */
-  filter: blur(0.5rpx);
-  opacity: 0.7;
+  background: #eec068;
+  margin: 64rpx 0 96rpx 0;
 }
 
-.logo-en {
-  font-size: 13rpx;
-  color: var(--navy-light);
-  letter-spacing: 14rpx;
-  font-family: "Georgia", "Times New Roman", serif;
-  font-style: italic;
-  opacity: 0.5;
-}
-
-/* ============================================
-   诗意分隔线
-   ============================================ */
-
-.poetic-divider {
-  display: flex;
-  align-items: center;
-  margin-bottom: 48rpx;
-  animation: fadeInUp 0.8s ease-out 0.2s both;
-}
-
-.dot {
-  width: 6rpx;
-  height: 6rpx;
-  background: var(--gold);
-  border-radius: 50%;
-  opacity: 0.5;
-}
-
-.line {
-  width: 50rpx;
-  height: 1rpx;
-  background: linear-gradient(90deg, transparent, var(--navy-faint), transparent);
-  margin: 0 12rpx;
-}
-
-/* ============================================
-   标语
-   ============================================ */
-
-.slogan-zone {
-  margin-bottom: 80rpx;
-  animation: fadeInUp 0.8s ease-out 0.4s both;
-}
-
-.slogan {
-  font-size: 26rpx;
-  color: var(--navy-light);
-  letter-spacing: 8rpx;
-  font-family: "KaiTi", "STKaiti", "楷体", serif;
-  font-weight: 400;
-}
-
-/* ============================================
-   登录按钮
-   ============================================ */
-
-.login-zone {
-  width: 100%;
-  max-width: 540rpx;
-  margin-bottom: 80rpx;
-  animation: fadeInUp 0.8s ease-out 0.6s both;
-}
-
-.btn-login {
-  width: 100%;
-  height: 100rpx;
-  background: var(--navy);
-  border-radius: 50rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* 精致阴影 */
-  box-shadow:
-    0 4rpx 16rpx rgba(44, 62, 80, 0.12),
-    0 12rpx 40rpx rgba(44, 62, 80, 0.18);
-  transition: all 0.28s ease;
-}
-
-.btn-login:active {
-  transform: scale(0.97);
-  box-shadow:
-    0 2rpx 8rpx rgba(44, 62, 80, 0.1),
-    0 6rpx 24rpx rgba(44, 62, 80, 0.14);
-}
-
-.btn-wechat {
-  width: 44rpx;
-  height: 44rpx;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 10rpx;
-  margin-right: 16rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* 微信图标简化美学 */
-.wc-icon {
-  width: 30rpx;
-  height: 30rpx;
-  position: relative;
-}
-
-.wc-icon::before {
-  content: '';
-  position: absolute;
-  width: 26rpx;
-  height: 26rpx;
-  border: 2rpx solid rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.wc-icon::after {
-  content: '';
-  position: absolute;
-  top: 3rpx;
-  left: 50%;
-  transform: translateX(-50%);
-  border-left: 4rpx solid transparent;
-  border-right: 4rpx solid transparent;
-  border-top: 6rpx solid rgba(255, 255, 255, 0.9);
-}
-
-.btn-text {
-  font-size: 30rpx;
-  color: #FFF;
+.slogan-en {
+  font-size: 24rpx;
   font-weight: 500;
-  letter-spacing: 3rpx;
+  color: #74777d;
+  letter-spacing: 0.2em;
+  margin-bottom: 32rpx;
 }
 
-/* ============================================
-   底部区域
-   ============================================ */
+.slogan-cn {
+  font-size: 32rpx;
+  font-weight: 400;
+  color: #43474c;
+  line-height: 1.6;
+}
 
-.footer-zone {
+/* 底部操作区 */
+.action-group {
+  width: 100%;
+  max-width: 680rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: fadeInUp 0.8s ease-out 0.8s both;
+  padding-bottom: 96rpx;
+  margin-top: auto;
 }
 
-.footer-promo {
-  font-size: 20rpx;
-  color: var(--text-muted);
-  letter-spacing: 1rpx;
-  margin-bottom: 28rpx;
-}
-
-.footer-redeem {
+.login-btn {
+  width: 100%;
+  height: 112rpx;
+  background: #162839;
+  color: #ffffff;
+  border-radius: 999rpx;
   display: flex;
   align-items: center;
-  padding: 12rpx 32rpx;
-  border: 1rpx solid var(--navy-faint);
-  border-radius: 24rpx;
-  transition: all 0.22s ease;
+  justify-content: center;
+  gap: 16rpx;
+  font-size: 32rpx;
+  font-weight: 400;
+  margin-bottom: 32rpx;
+  border: none;
 }
 
-.footer-redeem:active {
-  background: rgba(44, 62, 80, 0.04);
-  border-color: var(--gold);
+.login-btn::after {
+  border: none;
+}
+
+.login-btn[loading] {
+  opacity: 0.7;
+}
+
+.login-icon {
+  font-size: 40rpx;
+}
+
+.trial-text {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #74777d;
+}
+
+.redeem-btn {
+  margin-top: 64rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
 }
 
 .redeem-text {
-  font-size: 22rpx;
-  color: var(--text-sub);
-  letter-spacing: 4rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #eec068;
 }
 
 .redeem-arrow {
-  font-size: 24rpx;
-  color: var(--gold);
-  margin-left: 10rpx;
+  font-size: 28rpx;
+  color: #eec068;
 }
 
-/* ============================================
-   底部渐变
-   ============================================ */
-
-.bottom-gradient {
-  position: absolute;
-  bottom: 0;
+/* 成功弹窗 */
+.modal {
+  position: fixed;
+  top: 0;
   left: 0;
   right: 0;
-  height: 200rpx;
-  background: linear-gradient(180deg,
-    transparent 0%,
-    rgba(201, 169, 110, 0.08) 60%,
-    rgba(201, 169, 110, 0.12) 100%
-  );
-  pointer-events: none;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
 }
 
-/* ============================================
-   动画
-   ============================================ */
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20rpx);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
 }
 
-@keyframes breathe {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.008);
-  }
+.modal-content {
+  position: relative;
+  width: 560rpx;
+  background: #ffffff;
+  border-radius: 32rpx;
+  padding: 64rpx 48rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.modal-icon {
+  width: 120rpx;
+  height: 120rpx;
+  background: linear-gradient(180deg, #2c3e50 0%, #162839 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 64rpx;
+  margin-bottom: 32rpx;
+}
+
+.modal-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #1b1c1d;
+  margin-bottom: 16rpx;
+}
+
+.modal-desc {
+  font-size: 28rpx;
+  color: #43474c;
+  margin-bottom: 48rpx;
+}
+
+.modal-btn {
+  width: 100%;
+  height: 96rpx;
+  background: linear-gradient(180deg, #2c3e50 0%, #162839 100%);
+  color: #ffffff;
+  border-radius: 48rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+}
+
+.modal-btn::after {
+  border: none;
+}
+
+/* 错误提示 */
+.error-toast {
+  position: fixed;
+  bottom: 300rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+  font-size: 28rpx;
+  padding: 24rpx 48rpx;
+  border-radius: 12rpx;
+  z-index: 999;
 }
