@@ -1,117 +1,121 @@
-const cloud = require('wx-server-sdk');
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+const cloud = require('wx-server-sdk')
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+const db = cloud.database()
+const _ = db.command
 
 exports.main = async (event, context) => {
-  const db = cloud.database();
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-  const { action, ...data } = event;
+  const wxContext = cloud.getWXContext()
+  const openid = wxContext.OPENID
+  const { action, ...data } = event
 
   try {
     switch (action) {
       case 'check': {
         const memberships = await db.collection('memberships')
-          .where({ user_id: openid, is_active: true })
+          .where({ user_id: openid })
           .orderBy('end_date', 'desc')
-          .limit(1)
-          .get();
-        if (memberships.data.length === 0) {
-          return { success: true, status: 'none', days_left: 0 };
+          .get()
+        const activeList = memberships.data.filter(m => m.is_active)
+        if (activeList.length === 0) {
+          return { code: 0, status: 'none', days_left: 0 }
         }
-        const membership = memberships.data[0];
-        const now = new Date();
-        const endDate = new Date(membership.end_date);
+        // Find the latest active membership
+        let latest = activeList[0]
+        activeList.forEach(m => {
+          if (m.end_date > latest.end_date) latest = m
+        })
+        const now = new Date()
+        const endDate = new Date(latest.end_date)
         if (endDate < now) {
-          await db.collection('memberships').doc(membership._id).update({ data: { is_active: false } });
-          return { success: true, status: 'expired', days_left: 0 };
+          await db.collection('memberships').doc(latest._id).update({ data: { is_active: false } })
+          return { code: 0, status: 'expired', days_left: 0 }
         }
-        const daysLeft = Math.ceil((endDate - now) / (24 * 60 * 60 * 1000));
+        const daysLeft = Math.ceil((endDate - now) / (24 * 60 * 60 * 1000))
         return {
-          success: true,
+          code: 0,
           status: 'active',
-          source: membership.source,
+          source: latest.source,
           days_left: daysLeft,
-          end_date: membership.end_date
-        };
+          end_date: latest.end_date
+        }
       }
 
       case 'subscribe': {
-        // 开通会员 - 1个月
-        const now = new Date();
-        const endDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-        // 先停用旧会员
-        await db.collection('memberships').where({ user_id: openid }).update({
-          data: { is_active: false }
-        });
+        const now = new Date()
+        const endDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
+        // Deactivate all existing memberships
+        await db.collection('memberships').where({ user_id: openid }).update({ data: { is_active: false } })
+        // Create new membership
         await db.collection('memberships').add({
           data: {
             user_id: openid,
-            start_date: now,
-            end_date: endDate,
+            start_date: now.toISOString().split('T')[0],
+            end_date: endDate.toISOString().split('T')[0],
             source: 'purchase',
-            is_active: true
+            is_active: true,
+            created_at: now.toISOString(),
+            updated_at: now.toISOString()
           }
-        });
-        return { success: true };
+        })
+        return { code: 0, message: 'Subscription successful' }
       }
 
       case 'redeem': {
-        // 兑换邀请码
         const codes = await db.collection('invite_codes')
           .where({ code: data.code, status: 'available' })
           .limit(1)
-          .get();
+          .get()
         if (codes.data.length === 0) {
-          return { success: false, error: '邀请码无效' };
+          return { code: -1, message: '邀请码无效' }
         }
-        const codeRecord = codes.data[0];
-        // 标记为已用
+        const codeRecord = codes.data[0]
         await db.collection('invite_codes').doc(codeRecord._id).update({
           data: {
             status: 'used',
             used_by: openid,
-            used_at: new Date()
+            used_at: new Date().toISOString()
           }
-        });
-        // 新用户加21天
-        const now = new Date();
-        const endDate = new Date(now.getTime() + 21 * 24 * 60 * 60 * 1000);
-        await db.collection('memberships').where({ user_id: openid }).update({
-          data: { is_active: false }
-        });
+        })
+        const now = new Date()
+        const endDate = new Date(now.getTime() + (codeRecord.days || 30) * 24 * 60 * 60 * 1000)
+        // Deactivate existing memberships
+        await db.collection('memberships').where({ user_id: openid }).update({ data: { is_active: false } })
+        // Create new membership
         await db.collection('memberships').add({
           data: {
             user_id: openid,
-            start_date: now,
-            end_date: endDate,
-            source: 'invite',
-            is_active: true
+            start_date: now.toISOString().split('T')[0],
+            end_date: endDate.toISOString().split('T')[0],
+            source: 'redeem',
+            is_active: true,
+            created_at: now.toISOString(),
+            updated_at: now.toISOString()
           }
-        });
-        // 邀请人加7天
-        if (codeRecord.user_id) {
+        })
+        // Reward inviter if exists
+        if (codeRecord._openid) {
           const inviterMemberships = await db.collection('memberships')
-            .where({ user_id: codeRecord.user_id, is_active: true })
+            .where({ _openid: codeRecord._openid, is_active: true })
             .limit(1)
-            .get();
-          let newEndDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+            .get()
           if (inviterMemberships.data.length > 0) {
-            const inviterEnd = new Date(inviterMemberships.data[0].end_date);
-            if (inviterEnd > now) {
-              newEndDate = new Date(inviterEnd.getTime() + 7 * 24 * 60 * 60 * 1000);
-            }
+            const inviterEnd = new Date(inviterMemberships.data[0].end_date)
+            const newEndDate = inviterEnd > now
+              ? new Date(inviterEnd.getTime() + 7 * 24 * 60 * 60 * 1000)
+              : new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
             await db.collection('memberships').doc(inviterMemberships.data[0]._id).update({
-              data: { end_date: newEndDate }
-            });
+              data: { end_date: newEndDate.toISOString().split('T')[0], updated_at: now.toISOString() }
+            })
           }
         }
-        return { success: true };
+        return { code: 0, message: '兑换成功' }
       }
 
       default:
-        return { success: false, error: 'Unknown action' };
+        return { code: -1, message: 'Unknown action: ' + action }
     }
   } catch (err) {
-    return { success: false, error: err.message };
+    console.error('Membership error:', err)
+    return { code: -1, message: err.message }
   }
-};
+}

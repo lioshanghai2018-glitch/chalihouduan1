@@ -36,7 +36,7 @@
 
     <!-- 点击日期展开的宴席列表 -->
     <view class="day-banquets" wx:if="{{selectedDate && selectedDateBanquets.length > 0}}">
-      <view class="day-banquet-item" wx:for="{{selectedDateBanquets}}" wx:key="id" bindtap="goSearchResult" data-name="{{item.name}}">
+      <view class="day-banquet-item" wx:for="{{selectedDateBanquets}}" wx:key="id" bindtap="goToEventDetail" data-id="{{item._id}}" data-name="{{item.name}}">
         <text class="day-banquet-name">{{item.name}}</text>
         <text class="day-banquet-type">{{getTypeName(item.type)}}</text>
       </view>
@@ -46,7 +46,7 @@
   <!-- 即将到来 -->
   <view class="upcoming-section">
     <text class="section-label">即将到来</text>
-    <view wx:for="{{upcomingEvents}}" wx:key="_id" class="upcoming-card" bindtap="onEventTap" data-id="{{item._id}}" data-date="{{item.event_date}}">
+    <view wx:for="{{upcomingEvents}}" wx:key="_id" class="upcoming-card" bindtap="goToEventDetail" data-id="{{item.id}}" data-name="{{item.name}}">
       <view class="upcoming-left">
         <view class="upcoming-day">
           <text class="upcoming-day-num">{{item.dayNum}}</text>

@@ -1,3 +1,5 @@
+const api = require('../../../utils/api.js')
+
 Page({
   data: {
     events: [],
@@ -25,14 +27,17 @@ Page({
   },
   async loadEvents(date) {
     try {
-      const db = wx.cloud.database();
-      const res = await db.collection('events').where({ event_date: date }).get();
-      const events = res.data;
+      const openid = getApp().globalData.openid || '';
+      const month = date.substring(0, 7)
+      const res = await api.getEventsByMonth(month)
+      const allEvents = res.data || []
+      const events = allEvents.filter(e => e.event_date === date)
       for (let i = 0; i < events.length; i++) {
         try {
-          const giftRes = await db.collection('records').where({ name: events[i].name }).count();
-          events[i].giftCount = giftRes.total;
-          events[i].giveCount = 0;
+          const recRes = await api.searchRecord(events[i].name)
+          const records = recRes.data || []
+          events[i].giftCount = records.length
+          events[i].giveCount = 0
         } catch(e) {}
       }
       this.setData({ events });
@@ -40,9 +45,10 @@ Page({
       console.error('loadEvents fail:', err);
     }
   },
-  viewGift(e) {
+  goToEventDetail(e) {
+    const id = e.currentTarget.dataset.id;
     const name = e.currentTarget.dataset.name;
-    wx.navigateTo({ url: '/pages/search/result/index?name=' + encodeURIComponent(name) });
+    wx.navigateTo({ url: '/pages/event/detail/index?id=' + id + '&name=' + encodeURIComponent(name) });
   },
   addEvent() {
     const pages = getCurrentPages();
@@ -52,4 +58,4 @@ Page({
     }
     wx.navigateBack();
   }
-});
+})

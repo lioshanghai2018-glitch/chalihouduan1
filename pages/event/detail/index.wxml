@@ -1,0 +1,58 @@
+<view class="event-page">
+  <view class="event-header">
+    <view class="event-header-row">
+      <view class="event-name-row">
+        <text class="event-name">{{event.name}}</text>
+        <text class="event-type-tag">{{event.event_type}}</text>
+      </view>
+      <view class="close-btn" bindtap="onDeleteEvent">
+        <text class="close-icon">×</text>
+      </view>
+    </view>
+    <view class="event-info">
+      <view class="info-row">
+        <text class="info-label">时间</text>
+        <text class="info-value">{{event.dateDisplay}}</text>
+      </view>
+      <view class="info-row" wx:if="{{event.location}}">
+        <text class="info-label">地点</text>
+        <text class="info-value">{{event.location}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="gift-section">
+    <text class="section-title">人情往来</text>
+
+    <view class="gift-summary">
+      <view class="summary-item">
+        <text class="summary-label">他随你</text>
+        <text class="summary-amount gold">{{receivedTotal}}</text>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-item">
+        <text class="summary-label">你随他</text>
+        <text class="summary-amount dark">{{givenTotal}}</text>
+      </view>
+    </view>
+
+    <view class="record-list" wx:if="{{records.length > 0}}">
+      <view wx:for="{{records}}" wx:key="_id" class="record-row">
+        <text class="record-date">{{item.dateShort}}</text>
+        <text class="record-tag {{item.direction === 'receive' ? 'tag-receive' : 'tag-give'}}">{{item.direction === 'receive' ? '收' : '随'}}</text>
+        <text class="record-event" wx:if="{{item.book_name}}">{{item.book_name}}</text>
+        <text class="record-amount {{item.direction === 'receive' ? 'gold' : 'dark'}}">{{item.amount}}</text>
+      </view>
+    </view>
+
+    <view class="empty-tips" wx:else>
+      <text class="empty-text">暂无往来记录</text>
+    </view>
+
+    <view class="balance-bar" wx:if="{{records.length > 0}}">
+      <text class="balance-text {{balance >= 0 ? 'positive' : 'negative'}}">
+        {{balance >= 0 ? '你收多' : '你随多'}} {{balanceAbs}}
+      </text>
+    </view>
+  </view>
+</view>

@@ -28,18 +28,20 @@ Page({
     this.generateCalendar();
     this.loadEvents();
   },
+  onShow() {
+    this.loadEvents();
+  },
   loadEvents() {
-    const db = wx.cloud.database();
-    const openid = getApp().globalData.openid || '';
+    const api = require('../../../utils/api.js');
     const { currentYear, currentMonth } = this.data;
     const month = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+    console.log('[calendar] loadEvents called, month:', month);
 
-    db.collection('events').where({
-      _openid: openid,
-      event_date: db.command.gte(month + '-01').and(db.command.lte(month + '-31'))
-    }).orderBy('event_date', 'asc').get().then(res => {
+    api.getEventsByMonth(month).then(res => {
+      console.log('[calendar] getEventsByMonth res:', res);
       const events = res.data || [];
       const banquetDates = events.map(e => e.event_date);
+      console.log('[calendar] events:', events.length, 'banquetDates:', banquetDates);
 
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -100,16 +102,21 @@ Page({
   onDayTap(e) {
     const date = e.currentTarget.dataset.date || e.detail.date;
     if (!date) return;
-    const db = wx.cloud.database();
-    db.collection('events').where({ event_date: date }).count().then(res => {
-      if (res.total > 0) {
-        wx.navigateTo({ url: '/pages/calendar/day/index?date=' + date });
-      }
-    }).catch(() => {});
+    const events = this.data.allMonthEvents.filter(ev => ev.event_date === date);
+    if (events.length > 0) {
+      const evt = events[0];
+      wx.navigateTo({ url: '/pages/event/detail/index?id=' + evt._id + '&name=' + encodeURIComponent(evt.name || evt.title || '') });
+    }
   },
   goSearchResult(e) {
     const name = e.currentTarget.dataset.name;
     wx.navigateTo({ url: '/pages/search/result/index?name=' + encodeURIComponent(name) });
+  },
+  goToEventDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    const name = e.currentTarget.dataset.name;
+    console.error('[calendar] goToEventDetail id:', id, 'name:', name)
+    wx.navigateTo({ url: '/pages/event/detail/index?id=' + id + '&name=' + encodeURIComponent(name || '') });
   },
   onEventTap(e) {
     const date = e.currentTarget.dataset.date;
@@ -137,17 +144,17 @@ Page({
       return;
     }
     try {
-      const db = wx.cloud.database();
-      const res = await db.collection('events').add({
-        data: {
-          name: addForm.name,
-          event_date: addForm.date,
-          event_time: addForm.time || '',
-          address: addForm.location || '',
-          created_at: db.serverDate(),
-          status: 'upcoming'
-        }
-      });
+      const api = require('../../../utils/api.js');
+      const eventData = {
+        name: addForm.name,
+        event_date: addForm.date,
+        event_time: addForm.time || '',
+        event_type: addForm.type || 'other',
+        location: addForm.location || ''
+      };
+      console.log('[calendar] addEvent sending:', eventData);
+      const res = await api.createEvent(eventData);
+      console.log('[calendar] addEvent res:', res);
       wx.showToast({ title: '添加成功', icon: 'success' });
       this.setData({ showAddModal: false, addForm: { name: '', date: '', time: '', location: '' } });
       this.loadEvents();
@@ -182,8 +189,8 @@ Page({
       confirmColor: '#C0392B',
       success: (res) => {
         if (res.confirm) {
-          const db = wx.cloud.database();
-          db.collection('events').doc(id).remove().then(() => {
+          const api = require('../../../utils/api.js');
+          api.deleteEvent(id).then(() => {
             const banquetList = this.data.banquetList.filter(f => f.id !== id);
             this.setData({ banquetList });
             this.loadEvents();

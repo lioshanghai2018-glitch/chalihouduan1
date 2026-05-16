@@ -194,6 +194,25 @@
   border-bottom: 1rpx solid #F0E8E0;
 }
 
+.sort-active {
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
+.sort-active::after {
+  content: '';
+  display: inline-block;
+  margin-left: 4rpx;
+}
+
+.sort-desc::after {
+  content: '↓';
+}
+
+.sort-asc::after {
+  content: '↑';
+}
+
 .table-row {
   display: flex;
   padding: 20rpx 24rpx;
@@ -206,25 +225,32 @@
 }
 
 .col-index {
-  width: 60rpx;
+  width: 100rpx;
   color: var(--color-text-sub);
+  font-size: 22rpx;
 }
 
 .col-name {
   flex: 1;
   color: var(--color-text);
+  font-size: 28rpx;
 }
 
 .col-amount {
   width: 140rpx;
   text-align: right;
-  margin-right: 20rpx;
+  margin-right: 16rpx;
+  font-size: 28rpx;
 }
 
 .col-remark {
-  width: 120rpx;
+  width: 100rpx;
   color: var(--color-text-sub);
+  font-size: 22rpx;
   text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .col-action {
@@ -246,17 +272,20 @@
 
 .bottom-action {
   position: fixed;
-  bottom: 140rpx;
-  left: 24rpx;
-  right: 24rpx;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
 }
 
 .btn-primary {
+  width: 100%;
   background: linear-gradient(135deg, #2C3E50, #34495E);
   color: #FFFFFF;
-  border-radius: var(--radius-btn);
-  height: var(--height-btn);
-  line-height: var(--height-btn);
+  border-radius: 8rpx;
+  height: 96rpx;
+  line-height: 96rpx;
   font-size: 32rpx;
   font-weight: bold;
   text-align: center;
@@ -528,4 +557,49 @@
   font-size: 26rpx;
   color: #333;
   text-align: center;
+}
+
+/* 编辑礼金簿弹窗 */
+.edit-book-modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.edit-book-modal-mask.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.edit-book-modal {
+  width: 600rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx;
+  transform: scale(0.9);
+  transition: transform 0.2s;
+}
+
+.edit-book-modal-mask.show .edit-book-modal {
+  transform: scale(1);
+}
+
+.edit-book-header {
+  margin-bottom: 32rpx;
+}
+
+.edit-book-title {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: var(--color-text);
 }

@@ -4,73 +4,80 @@
     <view class="back-btn" bindtap="navigateBack">
       <view class="back-arrow"></view>
     </view>
-    <view class="page-title-wrap" bindtap="toggleBookPicker">
-      <text class="page-title">{{selectedBook.title}}</text>
-      <text class="title-arrow">▼</text>
-    </view>
+    <text class="page-title">录入礼金</text>
   </view>
 
-  <!-- 方向切换 -->
-  <view class="direction-tabs">
-    <view class="tab-item {{direction === 'receive' ? 'active receive' : ''}}" bindtap="onDirectionChange" data-direction="receive">
-      收礼
+  <!-- 礼金簿卡片 -->
+  <view class="book-card" bindtap="toggleBookPicker">
+    <view class="book-info">
+      <text class="book-label">礼金簿</text>
+      <text class="book-name">{{selectedBook ? selectedBook.title : '选择礼金簿'}}</text>
     </view>
-    <view class="tab-item {{direction === 'give' ? 'active give' : ''}}" bindtap="onDirectionChange" data-direction="give">
-      随礼
-    </view>
+    <text class="book-arrow">›</text>
   </view>
 
-  <!-- 表单 -->
-  <view class="form-card card">
+  <!-- 表单卡片 -->
+  <view class="form-card">
     <view class="form-item">
       <text class="form-label">姓名</text>
       <input class="form-input" placeholder="输入姓名" value="{{name}}" bindinput="onNameInput" />
     </view>
+
     <view class="form-item">
-      <text class="form-label">金额</text>
-      <input class="form-input" type="digit" placeholder="输入金额" value="{{amount}}" bindinput="onAmountInput" />
+      <text class="form-label">收礼金额</text>
+      <view class="amount-row">
+        <view class="amount-btn {{amount === '200' ? 'active' : ''}}" bindtap="onQuickAmount" data-amount="200">200</view>
+        <view class="amount-btn {{amount === '300' ? 'active' : ''}}" bindtap="onQuickAmount" data-amount="300">300</view>
+        <view class="amount-btn {{amount === '500' ? 'active' : ''}}" bindtap="onQuickAmount" data-amount="500">500</view>
+        <view class="amount-btn {{amount === '1000' ? 'active' : ''}}" bindtap="onQuickAmount" data-amount="1000">1000</view>
+      </view>
+      <input class="form-input amount-input" type="digit" placeholder="¥ 输入金额" value="{{amount}}" bindinput="onAmountInput" />
     </view>
+
     <view class="form-item">
       <text class="form-label">备注（选填）</text>
-      <input class="form-input" placeholder="备注（选填）" value="{{remark}}" bindinput="onRemarkInput" />
+      <view class="amount-row">
+        <view class="amount-btn {{remark === '存' ? 'active' : ''}}" bindtap="onQuickRemark" data-remark="存">存</view>
+        <view class="amount-btn {{remark === '还' ? 'active' : ''}}" bindtap="onQuickRemark" data-remark="还">还</view>
+      </view>
+      <input class="form-input" placeholder="备注" value="{{remark}}" bindinput="onRemarkInput" />
     </view>
   </view>
 
-  <!-- 继续添加按钮 -->
-  <view class="continue-btn" bindtap="onContinueAdd">
-    <view class="plus-icon">+</view>
-    继续添加下一条
+  <!-- 继续添加 -->
+  <view class="add-btn" bindtap="onContinueAdd">
+    <text class="add-icon">+</text>
+    <text class="add-text">继续添加下一条</text>
   </view>
 
-  <!-- 已添加条目 -->
-  <view class="added-section" wx:if="{{addedList.length > 0}}">
-    <view class="section-title">已添加 {{addedList.length}} 条</view>
-    <scroll-view class="tags-scroll" scroll-x="true">
-      <block wx:for="{{addedList}}" wx:key="id">
-        <view class="tag-item">
-          <text>{{item.name}}</text>
-          <text class="tag-amount">¥{{item.amount}}</text>
-          <view class="tag-remove" bindtap="onRemoveItem" data-index="{{index}}">x</view>
-        </view>
-      </block>
-    </scroll-view>
+  <!-- 已添加列表 -->
+  <view class="added-list" wx:if="{{addedList.length > 0}}">
+    <view class="added-title">已添加 {{addedList.length}} 条</view>
+    <view class="tags-row">
+      <view class="tag" wx:for="{{addedList}}" wx:key="id">
+        <text>{{item.name}}</text>
+        <text class="tag-amount">¥{{item.amount}}</text>
+        <text class="tag-remove" bindtap="onRemoveItem" data-index="{{index}}">×</text>
+      </view>
+    </view>
   </view>
 
-  <!-- 底部保存按钮 -->
-  <view class="bottom-action">
-    <view class="btn-primary" bindtap="onSaveAll">保存到 {{selectedBook.title}}</view>
+  <!-- 底部保存 -->
+  <view class="bottom-save">
+    <view class="save-btn" bindtap="onSaveAll">保存</view>
   </view>
 
   <!-- 簿选择弹窗 -->
-  <view class="picker-mask {{showBookPicker ? 'show' : ''}}" bindtap="toggleBookPicker">
-    <view class="picker-content" catchtap="noop">
+  <view class="picker-mask {{showBookPicker ? 'active' : ''}}" bindtap="toggleBookPicker">
+    <view class="picker-sheet" catchtap="">
+      <view class="picker-handle"></view>
       <view class="picker-title">选择礼金簿</view>
-      <block wx:for="{{books}}" wx:key="id">
-        <view class="picker-item {{selectedBook.id === item.id ? 'selected' : ''}}" bindtap="selectBook" data-book="{{item}}">
+      <view class="picker-list">
+        <view class="picker-item {{selectedBook && selectedBook.id === item.id ? 'selected' : ''}}" wx:for="{{books}}" wx:key="id" bindtap="selectBook" data-book="{{item}}">
           <text>{{item.title}}</text>
-          <view class="check-icon" wx:if="{{selectedBook.id === item.id}}"></view>
+          <view class="picker-check" wx:if="{{selectedBook && selectedBook.id === item.id}}"></view>
         </view>
-      </block>
+      </view>
     </view>
   </view>
 </view>

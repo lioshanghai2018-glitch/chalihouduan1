@@ -1,88 +1,103 @@
 <view class="overview-page">
-  <!-- top stats -->
-  <view class="stats-card">
-    <view class="stats-row-top">
-      <view class="stat-block">
-        <text class="stat-amount receive">¥{{receiveTotal}}</text>
-        <text class="stat-desc">收礼 {{receiveCount}}笔</text>
+  <!-- 顶部信息 -->
+  <view class="book-header card">
+    <text class="book-title">随礼记录</text>
+    <view class="book-stats">
+      <view class="stat-item">
+        <text class="stat-value">{{records.length}}</text>
+        <text class="stat-label">人数</text>
       </view>
       <view class="stat-divider"></view>
-      <view class="stat-block">
-        <text class="stat-amount give">¥{{giveTotal}}</text>
-        <text class="stat-desc">随礼 {{giveCount}}笔</text>
+      <view class="stat-item">
+        <text class="stat-value amount-gold">¥{{book.total}}</text>
+        <text class="stat-label">总金额</text>
       </view>
-    </view>
-    <view class="stats-balance">
-      <text class="balance-text {{balance >= 0 ? 'balance-positive' : 'balance-negative'}}">
-        {{balance >= 0 ? '收比随多' : '随比收多'}}¥{{balanceAbs}}
-      </text>
     </view>
   </view>
 
-  <!-- search -->
-  <view class="search-wrap">
-    <view class="search-input">
-      <text class="search-icon"></text>
-      <input placeholder="搜索姓名" placeholder-class="search-placeholder" bindinput="onSearch" value="{{keyword}}" />
+  <!-- 搜索框 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <view class="search-icon"></view>
+      <input class="search-input" placeholder="在这本簿里搜索..." value="{{searchValue}}" bindinput="onSearchInput" />
     </view>
   </view>
 
-  <!-- person list -->
-  <view class="person-list">
-    <view wx:for="{{filteredPersons}}" wx:key="name" class="person-item" bindtap="onPersonTap" data-name="{{item.name}}">
-      <view class="person-left">
-        <text class="person-name">{{item.name}}</text>
-        <text class="person-count">{{item.receiveCount + item.giveCount}}笔往来</text>
-      </view>
-      <view class="person-center">
-        <view class="mini-stat">
-          <text class="mini-label">收</text>
-          <text class="mini-val receive">¥{{item.receiveTotal}}</text>
-        </view>
-        <view class="mini-stat">
-          <text class="mini-label">随</text>
-          <text class="mini-val give">¥{{item.giveTotal}}</text>
-        </view>
-      </view>
-      <view class="person-right">
-        <text class="person-balance {{item.balance >= 0 ? 'positive' : 'negative'}}">
-          {{item.balance >= 0 ? '+' : ''}}¥{{item.balanceAbs}}
-        </text>
-      </view>
+  <!-- 记录列表 -->
+  <view class="record-list card">
+    <view class="table-header">
+      <text class="col-index {{sortKey === 'date' ? 'sort-active sort-' + sortOrder : ''}}" bindtap="onSortTap" data-key="date">时间</text>
+      <text class="col-name {{sortKey === 'name' ? 'sort-active sort-' + sortOrder : ''}}" bindtap="onSortTap" data-key="name">姓名</text>
+      <text class="col-amount {{sortKey === 'amount' ? 'sort-active sort-' + sortOrder : ''}}" bindtap="onSortTap" data-key="amount">金额</text>
+      <text class="col-remark">备注</text>
     </view>
-    <view wx:if="{{filteredPersons.length === 0}}" class="no-result">
-      <text class="no-result-text">暂无记录</text>
+    <block wx:for="{{records}}" wx:key="id">
+      <view class="table-row" bindtap="onRecordTap" data-record="{{item}}">
+        <text class="col-index">{{item.dateStr}}</text>
+        <text class="col-name">{{item.name}}</text>
+        <text class="col-amount amount-gold">¥{{item.amount}}</text>
+        <text class="col-remark">{{item.remark}}</text>
+      </view>
+    </block>
+    <view class="empty-records" wx:if="{{records.length === 0}}">
+      <text>暂无记录</text>
     </view>
   </view>
 
-  <!-- person detail popup -->
-  <view class="detail-mask" wx:if="{{showDetail}}" bindtap="closeDetail">
-    <view class="detail-popup" catchtap="">
-      <view class="detail-header">
-        <text class="detail-name">{{currentPerson.name}}</text>
-        <text class="detail-close" bindtap="closeDetail">×</text>
-      </view>
-      <view class="detail-summary">
-        <view class="detail-stat">
-          <text class="detail-stat-val receive">¥{{currentPerson.receiveTotal}}</text>
-          <text class="detail-stat-label">收礼 {{currentPerson.receiveCount}}笔</text>
-        </view>
-        <view class="detail-stat">
-          <text class="detail-stat-val give">¥{{currentPerson.giveTotal}}</text>
-          <text class="detail-stat-label">随礼 {{currentPerson.giveCount}}笔</text>
+  <!-- 底部录入按钮 -->
+  <view class="bottom-action">
+    <view class="btn-primary" bindtap="onAddRecord">录入</view>
+  </view>
+
+  <!-- 编辑弹窗 -->
+  <view class="edit-modal-mask {{showEditModal ? 'show' : ''}}" bindtap="closeEditModal">
+    <view class="edit-modal" catchtap="noop">
+      <view class="modal-header">
+        <text class="modal-title">编辑记录</text>
+        <view class="delete-btn" bindtap="onDeleteCurrentRecord">
+          <text>删除</text>
         </view>
       </view>
-      <view class="detail-records">
-        <view wx:for="{{currentPerson.records}}" wx:key="id" class="detail-record">
-          <view class="record-left">
-            <text class="record-tag {{item.direction === 'receive' ? 'tag-receive' : 'tag-give'}}">{{item.direction === 'receive' ? '收' : '随'}}</text>
-            <text class="record-event">{{item.event}}</text>
-          </view>
-          <view class="record-right">
-            <text class="record-amount {{item.direction === 'receive' ? 'receive' : 'give'}}">¥{{item.amount}}</text>
-            <text class="record-date">{{item.dateStr}}</text>
-          </view>
+      <view class="form-item">
+        <text class="form-label">姓名</text>
+        <input class="form-input" value="{{editRecord.name}}" bindinput="onEditName" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">金额</text>
+        <input class="form-input" type="digit" value="{{editRecord.amount}}" bindinput="onEditAmount" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">备注</text>
+        <input class="form-input" value="{{editRecord.remark}}" bindinput="onEditRemark" />
+      </view>
+      <view class="modal-actions">
+        <view class="btn-cancel" bindtap="closeEditModal">取消</view>
+        <view class="btn-confirm" bindtap="onSaveRecord">确认</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 录入方式选择弹窗 -->
+  <view class="entry-sheet-mask {{showEntrySheet ? 'show' : ''}}" bindtap="closeEntrySheet"></view>
+  <view class="entry-sheet {{showEntrySheet ? 'show' : ''}}">
+    <view class="entry-sheet-items">
+      <view class="entry-item" bindtap="goPhotoEntry">
+        <view class="entry-icon-wrap camera">
+          <view class="entry-icon-camera"></view>
         </view>
+        <text class="entry-label">拍照记礼</text>
+      </view>
+      <view class="entry-item" bindtap="goManualEntry">
+        <view class="entry-icon-wrap edit">
+          <view class="entry-icon-edit"></view>
+        </view>
+        <text class="entry-label">手动录入</text>
+      </view>
+      <view class="entry-item" bindtap="goVoiceEntry">
+        <view class="entry-icon-wrap mic">
+          <view class="entry-icon-mic"></view>
+        </view>
+        <text class="entry-label">语音录入</text>
       </view>
     </view>
   </view>

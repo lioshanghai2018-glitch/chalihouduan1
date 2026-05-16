@@ -1,0 +1,172 @@
+.event-page {
+  min-height: 100vh;
+  background: #F8F6F2;
+  box-sizing: border-box;
+}
+.event-header {
+  background: #2C3E50;
+  padding: 40rpx 32rpx;
+}
+.event-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+.event-name-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.close-btn {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.close-icon {
+  font-size: 48rpx;
+  color: rgba(255,255,255,0.6);
+  line-height: 1;
+}
+.event-name {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+.event-type-tag {
+  font-size: 22rpx;
+  color: #D4A853;
+  background: rgba(212,168,83,0.15);
+  padding: 4rpx 16rpx;
+  border-radius: 8rpx;
+}
+.info-row {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+  gap: 16rpx;
+}
+.info-label {
+  font-size: 26rpx;
+  color: rgba(255,255,255,0.5);
+  width: 60rpx;
+}
+.info-value {
+  font-size: 28rpx;
+  color: rgba(255,255,255,0.9);
+}
+.gift-section {
+  padding: 32rpx;
+}
+.section-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2C3E50;
+  margin-bottom: 16rpx;
+  display: block;
+}
+.gift-summary {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 28rpx 0;
+  margin-bottom: 24rpx;
+}
+.summary-item {
+  flex: 1;
+  text-align: center;
+}
+.summary-label {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+}
+.summary-amount {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-top: 8rpx;
+  display: block;
+}
+.summary-amount.gold { color: #D4A853; }
+.summary-amount.dark { color: #2C3E50; }
+.summary-divider {
+  width: 2rpx;
+  height: 48rpx;
+  background: #EDE8E2;
+}
+.record-list {
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+}
+.record-row {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid #F0EDE8;
+  gap: 12rpx;
+}
+.record-row:last-child {
+  border-bottom: none;
+}
+.record-date {
+  font-size: 28rpx;
+  color: #666;
+  width: 80rpx;
+  flex-shrink: 0;
+}
+.record-tag {
+  font-size: 22rpx;
+  font-weight: bold;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  flex-shrink: 0;
+}
+.tag-receive {
+  background: rgba(212,168,83,0.12);
+  color: #D4A853;
+}
+.tag-give {
+  background: #F0F3F5;
+  color: #2C3E50;
+}
+.record-event {
+  font-size: 24rpx;
+  color: #999;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.record-amount {
+  font-size: 32rpx;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+.record-amount.gold { color: #D4A853; }
+.record-amount.dark { color: #2C3E50; }
+.empty-tips {
+  text-align: center;
+  padding: 48rpx 0;
+}
+.empty-text {
+  font-size: 28rpx;
+  color: #BBB;
+}
+.balance-bar {
+  margin-top: 24rpx;
+  padding: 24rpx;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  text-align: center;
+}
+.balance-text {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+.balance-text.positive { color: #D4A853; }
+.balance-text.negative { color: #C0392B; }

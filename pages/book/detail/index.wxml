@@ -32,14 +32,14 @@
   <!-- 记录列表 -->
   <view class="record-list card">
     <view class="table-header">
-      <text class="col-index">序号</text>
-      <text class="col-name">姓名</text>
-      <text class="col-amount">金额</text>
+      <text class="col-index {{sortKey === 'date' ? 'sort-active sort-' + sortOrder : ''}}" bindtap="onSortTap" data-key="date">时间</text>
+      <text class="col-name {{sortKey === 'name' ? 'sort-active sort-' + sortOrder : ''}}" bindtap="onSortTap" data-key="name">姓名</text>
+      <text class="col-amount {{sortKey === 'amount' ? 'sort-active sort-' + sortOrder : ''}}" bindtap="onSortTap" data-key="amount">金额</text>
       <text class="col-remark">备注</text>
     </view>
     <block wx:for="{{records}}" wx:key="id">
       <view class="table-row" bindtap="onRecordTap" data-record="{{item}}">
-        <text class="col-index">{{index + 1}}</text>
+        <text class="col-index">{{item.dateStr}}</text>
         <text class="col-name">{{item.name}}</text>
         <text class="col-amount amount-gold">¥{{item.amount}}</text>
         <text class="col-remark">{{item.remark}}</text>
@@ -86,16 +86,31 @@
   <!-- 更多操作弹窗 -->
   <view class="more-modal-mask {{showMoreModal ? 'show' : ''}}" bindtap="closeMoreModal">
     <view class="more-modal" catchtap="noop">
-      <view class="more-item" bindtap="onExport">
-        <text>导出</text>
-      </view>
-      <view class="more-divider"></view>
       <view class="more-item" bindtap="onEditBook">
         <text>修改</text>
       </view>
       <view class="more-divider"></view>
       <view class="more-item danger" bindtap="onDeleteBook">
         <text>删除</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 编辑礼金簿弹窗 -->
+  <view class="edit-book-modal-mask {{showEditBookModal ? 'show' : ''}}" bindtap="closeEditBookModal">
+    <view class="edit-book-modal" catchtap="noop">
+      <view class="edit-book-header">
+        <text class="edit-book-title">修改礼金簿</text>
+      </view>
+      <view class="edit-book-form">
+        <view class="form-item">
+          <text class="form-label">名称</text>
+          <input class="form-input" value="{{editBookName}}" bindinput="onEditBookName" />
+        </view>
+      </view>
+      <view class="modal-actions">
+        <view class="btn-cancel" bindtap="closeEditBookModal">取消</view>
+        <view class="btn-confirm" bindtap="onSaveBook">保存</view>
       </view>
     </view>
   </view>

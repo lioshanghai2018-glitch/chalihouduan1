@@ -183,7 +183,7 @@ page {
   align-items: center;
 }
 
-.modal-icon {
+.modal-icon-text {
   width: 120rpx;
   height: 120rpx;
   background: linear-gradient(180deg, #2c3e50 0%, #162839 100%);

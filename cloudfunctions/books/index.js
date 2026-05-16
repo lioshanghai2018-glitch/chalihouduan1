@@ -1,103 +1,139 @@
-const cloud = require('wx-server-sdk');
-cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+const cloud = require('wx-server-sdk')
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+const db = cloud.database()
+const _ = db.command
 
 exports.main = async (event, context) => {
-  const db = cloud.database();
-  const wxContext = cloud.getWXContext();
-  const openid = wxContext.OPENID;
-  const { action, ...data } = event;
+  const wxContext = cloud.getWXContext()
+  const openid = wxContext.OPENID
+  const { action, data, bookId } = event
 
   try {
     switch (action) {
-      case 'list': {
-        const books = await db.collection('books')
-          .where({ user_id: openid })
-          .orderBy('created_at', 'desc')
-          .get();
-        // 计算每本簿的记录数和收礼/随礼汇总
-        const booksWithStats = await Promise.all(books.data.map(async (book) => {
-          const records = await db.collection('records')
-            .where({ book_id: book._id })
-            .get();
-          let receive_total = 0;
-          let give_total = 0;
-          records.data.forEach(r => {
-            if (r.direction === 'receive') receive_total += r.amount;
-            else give_total += r.amount;
-          });
-          return {
-            ...book,
-            count: records.data.length,
-            receive_total,
-            give_total
-          };
-        }));
-        return { success: true, books: booksWithStats };
-      }
-
-      case 'create': {
-        const now = new Date();
-        const res = await db.collection('books').add({
-          data: {
-            user_id: openid,
-            name: data.name,
-            type: data.type || 'other',
-            date: data.date || '',
-            record_count: 0,
-            receive_total: 0,
-            give_total: 0,
-            created_at: now
-          }
-        });
-        return { success: true, id: res._id };
-      }
-
-      case 'detail': {
-        const book = await db.collection('books').doc(data.id).get();
-        if (!book.data || book.data.user_id !== openid) {
-          return { success: false, error: 'Not found' };
-        }
-        const records = await db.collection('records')
-          .where({ book_id: data.id })
-          .orderBy('date', 'desc')
-          .get();
-        let receive_total = 0;
-        let give_total = 0;
-        records.data.forEach(r => {
-          if (r.direction === 'receive') receive_total += r.amount;
-          else give_total += r.amount;
-        });
-        return {
-          success: true,
-          book: { ...book.data, records: records.data, receive_total, give_total }
-        };
-      }
-
-      case 'update': {
-        await db.collection('books').doc(data.id).update({
-          data: {
-            name: data.name,
-            type: data.type,
-            date: data.date
-          }
-        });
-        return { success: true };
-      }
-
-      case 'delete': {
-        // 先删除所有关联记录
-        const records = await db.collection('records').where({ book_id: data.id }).get();
-        for (const r of records.data) {
-          await db.collection('records').doc(r._id).remove();
-        }
-        await db.collection('books').doc(data.id).remove();
-        return { success: true };
-      }
-
+      case 'list':
+        return await listBooks(openid)
+      case 'create':
+        return await createBook(openid, data)
+      case 'detail':
+        return await getBookDetail(openid, bookId)
+      case 'update':
+        return await updateBook(openid, bookId, data)
+      case 'delete':
+        return await deleteBook(openid, bookId)
       default:
-        return { success: false, error: 'Unknown action' };
+        return { code: -1, message: 'Unknown action: ' + action }
     }
   } catch (err) {
-    return { success: false, error: err.message };
+    console.error('Books error:', err)
+    return { code: -1, message: err.message }
   }
-};
+}
+
+async function listBooks(openid) {
+  const res = await db.collection('books')
+    .where({ user_id: openid })
+    .orderBy('updated_at', 'desc')
+    .limit(100)
+    .get()
+
+  return { code: 0, data: res.data }
+}
+
+async function createBook(openid, data) {
+  if (!data.name) {
+    return { code: -1, message: 'Book name is required' }
+  }
+
+  const now = new Date().toISOString()
+  const res = await db.collection('books').add({
+    data: {
+      user_id: openid,
+      name: data.name,
+      type: data.type || 'wedding',
+      date: data.date || '',
+      location: data.location || '',
+      record_count: 0,
+      receive_total: 0,
+      give_total: 0,
+      created_at: now,
+      updated_at: now
+    }
+  })
+
+  return { code: 0, data: { _id: res._id }, message: 'Book created' }
+}
+
+async function getBookDetail(openid, bookId) {
+  const res = await db.collection('books').doc(bookId).get()
+
+  if (res.data.user_id !== openid) {
+    return { code: -1, message: 'Permission denied' }
+  }
+
+  const recordsRes = await db.collection('records')
+    .where({ book_id: bookId, user_id: openid })
+    .orderBy('date', 'desc')
+    .get()
+
+  return {
+    code: 0,
+    data: {
+      book: res.data,
+      records: recordsRes.data
+    }
+  }
+}
+
+async function updateBook(openid, bookId, data) {
+  const bookRes = await db.collection('books').doc(bookId).get()
+  if (bookRes.data.user_id !== openid) {
+    return { code: -1, message: 'Permission denied' }
+  }
+
+  const updateData = { updated_at: new Date().toISOString() }
+  if (data.name !== undefined) updateData.name = data.name
+  if (data.type !== undefined) updateData.type = data.type
+  if (data.date !== undefined) updateData.date = data.date
+  if (data.location !== undefined) updateData.location = data.location
+
+  await db.collection('books').doc(bookId).update({ data: updateData })
+
+  return { code: 0, message: 'Book updated' }
+}
+
+async function deleteBook(openid, bookId) {
+  console.error('[books] deleteBook start, bookId:', bookId, 'openid:', openid)
+  console.error('[books] deleteBook type:', typeof bookId, 'empty:', !bookId)
+  if (!bookId) {
+    console.error('[books] deleteBook bookId is empty, returning error')
+    return { code: -1, message: 'bookId is required' }
+  }
+  const bookRes = await db.collection('books').doc(bookId).get()
+  console.error('[books] deleteBook bookRes:', JSON.stringify(bookRes))
+  if (!bookRes.data) {
+    console.error('[books] deleteBook book not found')
+    return { code: -1, message: 'Book not found' }
+  }
+  if (bookRes.data.user_id !== openid) {
+    console.error('[books] deleteBook permission denied')
+    return { code: -1, message: 'Permission denied' }
+  }
+
+  const recordsRes = await db.collection('records')
+    .where({ book_id: bookId, user_id: openid })
+    .get()
+  console.error('[books] deleteBook records to delete:', recordsRes.data.length)
+
+  if (recordsRes.data.length > 0) {
+    const deletePromises = recordsRes.data.map(r =>
+      db.collection('records').doc(r._id).remove()
+    )
+    await Promise.all(deletePromises)
+    console.error('[books] deleteBook records deleted')
+  }
+
+  const delRes = await db.collection('books').doc(bookId).remove()
+  console.error('[books] deleteBook delRes:', JSON.stringify(delRes))
+
+  return { code: 0, message: 'Book and records deleted' }
+}

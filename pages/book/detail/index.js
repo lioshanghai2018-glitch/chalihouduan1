@@ -1,3 +1,5 @@
+const api = require('../../../utils/api.js')
+
 Page({
   data: {
     book: null,
@@ -6,36 +8,67 @@ Page({
     showEditModal: false,
     editRecord: null,
     bookRecords: [],
-    showMoreModal: false
+    showMoreModal: false,
+    showEntrySheet: false,
+    showEditBookModal: false,
+    editBookName: '',
+    sortKey: 'date',
+    sortOrder: 'desc',
+    bookId: ''
   },
   onLoad(options) {
     const id = options.id;
     this.setData({ bookId: id });
     this.loadBookDetail(id);
   },
+  onShow() {
+    if (this.data.bookId) {
+      this.loadBookDetail(this.data.bookId);
+    }
+  },
   loadBookDetail(id) {
-    const db = wx.cloud.database();
-    const openid = getApp().globalData.openid;
-
-    db.collection('books').doc(id).get().then(res => {
-      const book = res.data;
-      if (!book || book._openid !== openid) {
-        wx.showToast({ title: '加载失败', icon: 'none' });
-        setTimeout(() => wx.navigateBack(), 1000);
-        return;
+    api.getBookDetail(id).then(res => {
+      if (res.code === 0 && res.data) {
+        const book = res.data.book || res.data
+        const records = (res.data.records || []).map(r => ({ ...r, id: r._id, remark: r.note || '', dateStr: r.date ? r.date.substring(5) : '' }))
+        this.setData({ book: { ...book, id: book._id, title: book.name }, records, bookRecords: records })
+        this.updateStats()
+      } else {
+        wx.showToast({ title: '加载失败', icon: 'none' })
+        setTimeout(() => wx.navigateBack(), 1000)
       }
-      this.setData({ book: { ...book, id: book._id, title: book.name } });
-
-      db.collection('records').where({ book_id: id }).orderBy('date', 'desc').get().then(recordsRes => {
-        const records = (recordsRes.data || []).map(r => ({ ...r, id: r._id, dateStr: r.date ? r.date.substring(5) : '' }));
-        this.setData({ records, bookRecords: records });
-        this.updateStats();
-      });
     }).catch(err => {
-      console.error('loadBookDetail error:', err);
-      wx.showToast({ title: '加载失败', icon: 'none' });
-      setTimeout(() => wx.navigateBack(), 1000);
+      console.error('loadBookDetail error:', err)
+      wx.showToast({ title: '加载失败', icon: 'none' })
+      setTimeout(() => wx.navigateBack(), 1000)
+    })
+  },
+  onSortTap(e) {
+    const key = e.currentTarget.dataset.key;
+    const { sortKey, sortOrder } = this.data;
+    let newOrder = 'desc';
+    if (sortKey === key && sortOrder === 'desc') {
+      newOrder = 'asc';
+    }
+    this.setData({ sortKey: key, sortOrder: newOrder });
+    this.applySort(key, newOrder);
+  },
+  applySort(key, order) {
+    const records = [...this.data.bookRecords];
+    records.sort((a, b) => {
+      let valA = a[key];
+      let valB = b[key];
+      if (key === 'date') {
+        valA = a.date || '';
+        valB = b.date || '';
+      }
+      if (order === 'asc') {
+        return valA > valB ? 1 : -1;
+      } else {
+        return valA < valB ? 1 : -1;
+      }
     });
+    this.setData({ records });
   },
   onSearchInput(e) {
     this.setData({ searchValue: e.detail.value });
@@ -59,8 +92,7 @@ Page({
   onSaveRecord() {
     const { editRecord } = this.data;
     if (!editRecord) return;
-    const db = wx.cloud.database();
-    db.collection('records').doc(editRecord.id).update({ data: { name: editRecord.name, amount: parseFloat(editRecord.amount), note: editRecord.remark } }).then(() => {
+    api.updateRecord({ id: editRecord.id, name: editRecord.name, amount: parseFloat(editRecord.amount), note: editRecord.remark }).then(() => {
       const newRecords = this.data.records.map(r => r.id === editRecord.id ? { ...editRecord, id: editRecord.id } : r);
       const newBookRecords = this.data.bookRecords.map(r => r.id === editRecord.id ? { ...editRecord, id: editRecord.id } : r);
       this.setData({ records: newRecords, bookRecords: newBookRecords });
@@ -72,6 +104,7 @@ Page({
   onDeleteCurrentRecord() {
     const { editRecord } = this.data;
     if (!editRecord) return;
+    console.error('[book-detail] onDeleteCurrentRecord editRecord.id:', editRecord.id);
     wx.showModal({
       title: '确认删除',
       content: '删除' + editRecord.name + ' ¥' + editRecord.amount + '的记录？删除后无法恢复',
@@ -79,26 +112,48 @@ Page({
       confirmColor: '#C0392B',
       success: (res) => {
         if (res.confirm) {
-          const db = wx.cloud.database();
-          db.collection('records').doc(editRecord.id).remove().then(() => {
+          api.deleteRecord(editRecord.id, this.data.bookId).then(res => {
+            console.error('[book-detail] deleteRecord res:', JSON.stringify(res));
             const records = this.data.records.filter(r => r.id !== editRecord.id);
             const bookRecords = this.data.bookRecords.filter(r => r.id !== editRecord.id);
             this.setData({ records, bookRecords });
             this.updateStats();
             this.closeEditModal();
             wx.showToast({ title: '已删除', icon: 'none' });
-          }).catch(() => { wx.showToast({ title: '删除失败', icon: 'none' }); });
+          }).catch(err => {
+            console.error('[book-detail] deleteRecord err:', JSON.stringify(err));
+            wx.showToast({ title: '删除失败', icon: 'none' });
+          });
         }
       }
     });
   },
   onMoreTap() { this.setData({ showMoreModal: true }); },
   closeMoreModal() { this.setData({ showMoreModal: false }); },
-  onExport() { this.closeMoreModal(); wx.showToast({ title: '导出功能开发中', icon: 'none' }); },
-  onEditBook() { this.closeMoreModal(); wx.showToast({ title: '修改功能开发中', icon: 'none' }); },
+  onEditBook() {
+    const { book } = this.data;
+    if (!book) return;
+    this.setData({ editBookName: book.title, showEditBookModal: true, showMoreModal: false });
+  },
+  onEditBookName(e) { this.setData({ editBookName: e.detail.value }); },
+  closeEditBookModal() { this.setData({ showEditBookModal: false }); },
+  onSaveBook() {
+    const { bookId, editBookName } = this.data;
+    if (!editBookName || !editBookName.trim()) {
+      wx.showToast({ title: '请输入名称', icon: 'none' });
+      return;
+    }
+    api.updateBook({ id: bookId, name: editBookName.trim() }).then(() => {
+      this.setData({ 'book.title': editBookName.trim(), showEditBookModal: false });
+      wx.showToast({ title: '已保存', icon: 'none' });
+    }).catch(() => {
+      wx.showToast({ title: '保存失败', icon: 'none' });
+    });
+  },
   onDeleteBook() {
     const { book, bookRecords } = this.data;
     if (!book) return;
+    this.setData({ showMoreModal: false });
     wx.showModal({
       title: '确认删除',
       content: '确认删除「' + book.title + '」？该簿下所有' + bookRecords.length + '条记录将被永久删除，无法恢复',
@@ -106,13 +161,16 @@ Page({
       confirmColor: '#C0392B',
       success: (res) => {
         if (res.confirm) {
-          const db = wx.cloud.database();
-          const batch = db.batch();
-          bookRecords.forEach(r => batch.remove(db.collection('records').doc(r.id)));
-          batch.remove(db.collection('books').doc(this.data.bookId)).commit().then(() => {
+          api.deleteBook(this.data.bookId).then(res => {
+            console.error('[book-detail] deleteBook res:', JSON.stringify(res));
             wx.showToast({ title: '已删除', icon: 'none' });
-            setTimeout(() => wx.navigateBack(), 1000);
-          }).catch(() => { wx.showToast({ title: '删除失败', icon: 'none' }); });
+            setTimeout(() => {
+              wx.switchTab({ url: '/pages/index/index/index' });
+            }, 1000);
+          }).catch(err => {
+            console.error('[book-detail] deleteBook err:', JSON.stringify(err));
+            wx.showToast({ title: '删除失败', icon: 'none' });
+          });
         }
       }
     });
@@ -125,5 +183,10 @@ Page({
     this.setData({ book: { ...book, total, count: bookRecords.length } });
   },
   closeEditModal() { this.setData({ showEditModal: false, editRecord: null }); },
-  onAddRecord() { wx.navigateTo({ url: '/pages/record/manual/index?bookId=' + this.data.bookId }); }
+  onAddRecord() { this.setData({ showEntrySheet: true }); },
+  closeEntrySheet() { this.setData({ showEntrySheet: false }); },
+  goPhotoEntry() { this.setData({ showEntrySheet: false }); wx.navigateTo({ url: '/pages/record/photo/index?bookId=' + this.data.bookId }); },
+  goManualEntry() { this.setData({ showEntrySheet: false }); wx.navigateTo({ url: '/pages/record/manual/index?bookId=' + this.data.bookId }); },
+  goVoiceEntry() { this.setData({ showEntrySheet: false }); wx.navigateTo({ url: '/pages/record/voice/index?bookId=' + this.data.bookId }); },
+  noop() {}
 });

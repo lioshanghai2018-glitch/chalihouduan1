@@ -10,7 +10,7 @@
 
   <!-- event rows -->
   <view class="event-list" wx:if="{{events.length > 0}}">
-    <view wx:for="{{events}}" wx:key="_id" class="event-row" bindtap="viewGift" data-name="{{item.name}}">
+    <view wx:for="{{events}}" wx:key="_id" class="event-row" bindtap="goToEventDetail" data-id="{{item._id}}" data-name="{{item.name}}">
       <view class="event-left">
         <text class="event-name">{{item.name}}</text>
         <text class="event-meta">{{item.event_time || '全天'}}  {{item.address || ''}}</text>

@@ -15,13 +15,6 @@
     </view>
 
     <view class="form-item">
-      <text class="form-label">选择簿</text>
-      <picker class="date-picker" mode="selector" bindchange="onBookChange" value="{{selectedBookIndex}}" range="{{bookList}}" range-key="name">
-        <view class="picker-value">{{selectedBookId ? (bookList[selectedBookIndex] && bookList[selectedBookIndex].name ? bookList[selectedBookIndex].name : '选择簿') : '选择簿'}}</view>
-      </picker>
-    </view>
-
-    <view class="form-item">
       <text class="form-label">随礼金额</text>
       <view class="amount-quick">
         <view class="amount-btn {{amount === '200' ? 'selected' : ''}}" bindtap="onQuickAmount" data-amount="200">200</view>
@@ -37,6 +30,15 @@
       <picker class="date-picker" mode="date" bindchange="onDateChange" value="{{date}}">
         <view class="picker-value">{{date}}</view>
       </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">备注（选填）</text>
+      <view class="amount-quick">
+        <view class="amount-btn {{remark === '存' ? 'selected' : ''}}" bindtap="onQuickRemark" data-remark="存">存</view>
+        <view class="amount-btn {{remark === '还' ? 'selected' : ''}}" bindtap="onQuickRemark" data-remark="还">还</view>
+      </view>
+      <input class="form-input" placeholder="备注" value="{{remark}}" bindinput="onRemarkInput" />
     </view>
 
     <view class="submit-btn" bindtap="onSubmit">

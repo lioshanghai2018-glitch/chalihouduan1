@@ -1,0 +1,219 @@
+.page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  padding: 24rpx;
+  padding-bottom: 200rpx;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+
+.back-btn {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-arrow {
+  width: 20rpx;
+  height: 20rpx;
+  border-left: 4rpx solid var(--color-text);
+  border-bottom: 4rpx solid var(--color-text);
+  transform: rotate(45deg);
+}
+
+.page-title {
+  flex: 1;
+  font-size: 34rpx;
+  font-weight: bold;
+  color: var(--color-text);
+  text-align: center;
+  margin-right: 64rpx;
+}
+
+.book-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-card);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.book-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.book-label {
+  font-size: 22rpx;
+  color: var(--color-text-sub);
+  margin-bottom: 8rpx;
+}
+
+.book-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: var(--color-text);
+}
+
+.book-arrow {
+  font-size: 32rpx;
+  color: var(--color-text-sub);
+}
+
+.form-card {
+  background: var(--color-card);
+  border-radius: 16rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+}
+
+.form-item {
+  margin-bottom: 32rpx;
+}
+
+.form-item:last-child {
+  margin-bottom: 0;
+}
+
+.form-label {
+  display: block;
+  font-size: 26rpx;
+  color: var(--color-text-sub);
+  margin-bottom: 16rpx;
+}
+
+.form-input {
+  border: 2rpx solid var(--color-divider);
+  border-radius: 12rpx;
+  padding: 24rpx;
+  font-size: 30rpx;
+  color: var(--color-text);
+  background: #FAFAFA;
+}
+
+.amount-row {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.amount-btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: #F5F0E8;
+  border-radius: 12rpx;
+  border: 2rpx solid #EDE8E2;
+}
+
+.amount-btn.active {
+  background: var(--color-primary);
+  color: #FFFFFF;
+  border-color: var(--color-primary);
+}
+
+.amount-input {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: var(--color-text);
+}
+
+.add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28rpx;
+  border: 2rpx dashed var(--color-gold);
+  border-radius: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.add-icon {
+  font-size: 36rpx;
+  color: var(--color-gold);
+  margin-right: 12rpx;
+}
+
+.add-text {
+  font-size: 28rpx;
+  color: var(--color-gold);
+}
+
+.added-list {
+  margin-bottom: 24rpx;
+}
+
+.added-title {
+  font-size: 24rpx;
+  color: var(--color-text-sub);
+  margin-bottom: 16rpx;
+}
+
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 20rpx;
+  background: rgba(44, 62, 80, 0.08);
+  border-radius: 24rpx;
+  font-size: 26rpx;
+  color: var(--color-primary);
+}
+
+.tag-amount {
+  margin-left: 8rpx;
+  font-weight: bold;
+}
+
+.tag-remove {
+  margin-left: 12rpx;
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #FFF;
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bottom-save {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+
+.save-btn {
+  width: 100%;
+  height: 88rpx;
+  background: var(--color-primary);
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #FFFFFF;
+}

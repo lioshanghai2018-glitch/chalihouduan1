@@ -18,7 +18,6 @@
     <view class="action-group">
       <!-- 微信一键登录 -->
       <button class="login-btn" loading="{{isLoading}}" bindtap="handleLogin">
-        <text class="login-icon">{{isLoading ? '' : '💬'}}</text>
         <text class="login-text">{{isLoading ? '登录中...' : '微信一键登录'}}</text>
       </button>
 
@@ -37,7 +36,7 @@
   <view class="modal" wx:if="{{showSuccessModal}}">
     <view class="modal-mask" bindtap="closeModal"></view>
     <view class="modal-content">
-      <view class="modal-icon">✓</view>
+      <view class="modal-icon-text">✓</view>
       <text class="modal-title">登录成功</text>
       <text class="modal-desc">欢迎使用查礼</text>
       <button class="modal-btn" bindtap="goHome">进入首页</button>
